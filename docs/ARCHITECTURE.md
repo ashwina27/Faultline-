@@ -1,0 +1,46 @@
+# Architecture
+
+```
+src/engine   Pure TypeScript. No browser, no libraries. All decisions happen here.
+src/state    Saves sessions in localStorage and checks them on load.
+src/ui       React pages and panels.
+src/scene    three.js film for the home page, loaded after the words.
+scripts      Model training.
+data         Training sentences.
+tests        engine.test.ts (engine) and e2e.ts (browser).
+```
+
+## From text to verdict
+
+1. `text.ts` splits the request into sentences and clauses and keeps character offsets.
+2. `extract.ts` finds deliverables, features, sizes, dates, money, owners and exclusions. Negation is read per clause, and hedged wording such as "maybe" never becomes Confirmed.
+3. `evidence.ts` builds the quote. `source.slice(start, end) === quote` always holds, and the tests check it for every sample.
+4. `classify.ts` sets the category: extraction rule first, then the trained model above its confidence threshold, then keyword rules. A person can override it.
+5. `collisions.ts` finds contradictions and softer tensions. A contradiction moves both sides to Unclear.
+6. `catalog.ts` lists the decisions a project needs, with questions, options and possible impacts.
+7. `risk.ts` scores risk and completeness. `readiness.ts` runs the checkers and the Start Gate.
+8. `questions.ts`, `replies.ts`, `brief.ts`, `acceptance.ts`, `guard.ts` and `ledger.ts` build the outputs.
+
+`analyse(session)` is a pure function. The session holds only the request, the replies, the proposed changes and the person's own edits, so the same session always gives the same result.
+
+## Scores
+
+**Risk:** +2 if the point blocks the work, +2 if it affects cost or the deadline, +1 if it affects several deliverables. Every factor is shown beside the result.
+
+**Completeness:** seven categories with weights 20, 20, 15, 15, 10, 10 and 10. Confirmed earns full marks, Unclear half and Missing none.
+
+**Start Gate:** the verdict is ready only when no switched-on rule fails. A project can reach 100 in completeness and still be blocked, for example when nobody has said what counts as finished.
+
+## Replies
+
+`replies.ts` reads numbered answers ("1A, 2: 15 January") and ordinary sentences. Each result is a proposal with a before, an after and a quote. Approving it lays the change over the first analysis, and Reopen takes it back. Question numbers are fixed once given, so an old message still matches. Text that could not be applied is listed for review.
+
+## Safety
+
+- Client text is shown as text nodes. The code never uses `innerHTML` or `dangerouslySetInnerHTML`.
+- Markdown export escapes markup, so a file cannot carry a live link or script from a client message.
+- Stored data is checked field by field on load. Anything damaged is dropped.
+
+## 3D quality
+
+`quality.ts` picks high, medium, low or off from the graphics card, memory, screen and the reduced-motion setting. If frames stay slow, the quality drops by itself. Without WebGL, a drawn SVG takes its place. The setting is at the bottom of the home page.

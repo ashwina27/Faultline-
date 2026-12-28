@@ -1,0 +1,214 @@
+/**
+ * Browser tests. They drive the production build in Chrome through every workflow a person uses.
+ * Run `npm run build` first, then `npm run test:e2e`. Set CHROME_PATH if Chrome is somewhere unusual.
+ */
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { chromium } from 'playwright-core';
+import type { BrowserContext, Page } from 'playwright-core';
+import { preview } from 'vite';
+
+const CHROMES = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/snap/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe'];
+const chrome = CHROMES.find((p) => p && existsSync(p));
+const only = process.argv[2];
+
+const VAGUE = 'Build a modern website quickly.';
+const CLASH = 'We need an online store with login and a blog. Please launch by 10 June. The site must be live by 24 May. Users should log in to order. No login please, it scares people away.';
+const EVIL = '<img src=x onerror="window.__pwned=1"><script>window.__pwned=1</script> We need a website with a <b>contact form</b>. [click](javascript:alert(1)) "quotes" & ampersands.';
+
+interface Ctx { page: Page; context: BrowserContext; url: string }
+type Test = (c: Ctx) => Promise<void>;
+interface Options { width?: number; height?: number; motion?: string; reduced?: boolean; init?: () => void }
+const tests: { name: string; run: Test; options: Options }[] = [];
+const test = (name: string, run: Test, options: Options = {}) => tests.push({ name, run, options });
+
+const text = async (p: Page, sel: string) => { const l = p.locator(sel).first(); return sel.endsWith(' text') ? (await l.textContent()) ?? '' : l.innerText(); };
+const clipboard = (p: Page) => p.evaluate(() => navigator.clipboard.readText());
+const openRequest = async ({ page, url }: Ctx, request: string) => { await page.goto(`${url}#workspace`); await page.fill('#request', request); await page.getByRole('button', { name: 'Analyse request' }).click(); await page.locator('.summary').waitFor(); };
+const tab = (p: Page, id: string) => p.click(`#tab-${id}`);
+const reply = async (p: Page, words: string) => { await tab(p, 'update'); await p.fill('#reply', words); await p.getByRole('button', { name: 'Read reply' }).click(); };
+const noOverflow = async (p: Page, where: string) => { const extra = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(extra <= 0, `${where} scrolls sideways by ${extra}px`); };
+
+/* Workspace */
+test('empty and symbol-only requests are refused with a message', async ({ page, url }) => {
+  await page.goto(`${url}#workspace`);
+  for (const bad of ['', '   ', '!!! ???']) { await page.fill('#request', bad); await page.getByRole('button', { name: 'Analyse request' }).click(); assert.match(await text(page, '#request-note'), /Paste a request/); assert.equal(await page.locator('.summary').count(), 0); }
+});
+test('a request over the limit is refused and one at the limit works', async (c) => {
+  const { page, url } = c; await page.goto(`${url}#workspace`);
+  const long = 'We need a website with a contact form. '.repeat(600);
+  await page.fill('#request', long); await page.getByRole('button', { name: 'Analyse request' }).click(); assert.match(await text(page, '#request-note'), /over the limit/);
+  await page.fill('#request', long.slice(0, 20000)); await page.getByRole('button', { name: 'Analyse request' }).click(); await page.locator('.summary').waitFor(); await noOverflow(page, 'long request');
+});
+test('every sample loads and analyses', async ({ page, url }) => {
+  await page.goto(`${url}#workspace`); await page.locator('.samples').waitFor(); const n = await page.locator('.samples button').count(); assert.equal(n, 5);
+  for (let i = 0; i < n; i++) { await page.locator('.samples button').nth(i).click(); assert.ok((await page.inputValue('#request')).length > 10); await page.getByRole('button', { name: 'Analyse request' }).click(); assert.ok((await page.locator('.reqs > li').count()) > 3); await page.getByRole('button', { name: 'New request' }).click(); }
+  assert.equal(await page.locator('.saved li').count(), 5);
+});
+test('Evidence File: quotes are exact, the row marks its words, filters and category work', async (c) => {
+  const { page } = c; await openRequest(c, CLASH);
+  for (const q of await page.locator('.req q').allInnerTexts()) assert.ok(CLASH.includes(q), `quote is not in the request: ${q}`);
+  const row = page.locator('.reqs > li').first(); await row.locator('.req').click();
+  assert.ok((await page.locator('.paper mark.on').count()) > 0); assert.match(await row.innerText(), /Original sentence[\s\S]*Evidence quality[\s\S]*Acceptance criteria/);
+  await page.getByRole('button', { name: /^Missing/ }).click(); for (const s of await page.locator('.reqs .tag').allInnerTexts()) assert.equal(s, 'Missing');
+  await page.getByRole('button', { name: /^All/ }).click(); await page.selectOption('#cat', 'Timeline'); for (const s of await page.locator('.reqs .cat').allTextContents()) assert.equal(s, 'Timeline');
+  await page.selectOption('#cat', 'All'); await page.locator('.detail select').first().selectOption('Design'); assert.match(await page.locator('.detail').first().innerText(), /Set by you/);
+});
+test('clicking marked words in the request opens the matching point', async (c) => {
+  await openRequest(c, VAGUE); await c.page.locator('.paper mark').first().click(); assert.equal(await c.page.locator('.req[aria-expanded=true]').count(), 1);
+});
+test('vague words show two readings and the tree says possible impact', async (c) => {
+  await openRequest(c, VAGUE); assert.equal(await c.page.locator('.vague > li').count(), 2); assert.equal(await c.page.locator('.vague > li').first().locator('p').count(), 2); assert.match(await c.page.locator('.tree').innerText(), /Possible impact/);
+});
+test('Collision Detector shows both quotes and a neutral question', async (c) => {
+  await openRequest(c, CLASH); const t = await c.page.locator('.clashes').innerText(); assert.match(t, /both requested and ruled out/); assert.match(t, /10 June/); assert.match(t, /24 May/); assert.match(t, /Neutral question/);
+});
+test('questions: tone, show all, copy one, copy message', async (c) => {
+  const { page } = c; await openRequest(c, CLASH); await tab(page, 'ask');
+  const before = await text(page, '.questions h3'); await page.locator('.seg label').nth(1).click(); assert.notEqual(await text(page, '.questions h3'), before);
+  await page.getByRole('button', { name: /^Copy question/ }).first().click(); assert.match(await clipboard(page), /^1\. [\s\S]*A\) [\s\S]*Other/);
+  await page.getByRole('button', { name: /^Show all/ }).click(); const n = await page.locator('.questions > li').count(); assert.ok(n > 6);
+  await page.getByRole('button', { name: /^Copy message/ }).click(); const message = await clipboard(page); assert.equal((message.match(/^\d+\. /gm) ?? []).length, n);
+});
+test('Answer-by-Number: nothing changes before approval, then approve, reject and reopen all work', async (c) => {
+  const { page } = c; await openRequest(c, VAGUE); await tab(page, 'ask');
+  const due = page.locator('.questions > li', { has: page.locator('h3', { hasText: 'What date' }) }), number = await due.locator('.qn').innerText();
+  const score = await text(page, '.dial text'); await reply(page, `${number}: 15 January 2027. We also want a blog.`);
+  assert.equal(await text(page, '.dial text'), score); const waiting = await page.locator('.changes > li').count(); assert.ok(waiting >= 2, `${waiting} proposals`);
+  await page.locator('.changes > li', { hasText: '15 January' }).getByRole('button', { name: /^Approve/ }).click(); const after = await text(page, '.dial text'); assert.ok(+after > +score, `${score} to ${after}`);
+  await page.locator('.changes > li', { hasText: /blog/i }).first().getByRole('button', { name: /^Reject/ }).click(); assert.equal(await text(page, '.dial text'), after);
+  assert.match(await page.locator('.ledger').innerText(), /Approved[\s\S]*Rejected|Rejected[\s\S]*Approved/);
+  await tab(page, 'brief'); const brief = await page.locator('.brief textarea').evaluateAll((els) => els.map((e) => (e as HTMLTextAreaElement).value).join('\n')); assert.match(brief, /15 January/); assert.doesNotMatch(brief, /blog/i);
+  await tab(page, 'update'); await page.locator('.ledger').getByRole('button', { name: 'Reopen' }).first().click(); assert.ok((await page.locator('.changes > li').count()) >= 1);
+  await page.selectOption('#ledger-filter', 'Original'); for (const k of await page.locator('.ledger .kind').allTextContents()) assert.match(k, /^Original/);
+});
+test('a contradicting reply is flagged and an empty reply is refused', async (c) => {
+  const { page } = c; await openRequest(c, 'We need a website with a contact form. Please launch by 10 June 2027.'); await reply(page, ''); assert.match(await text(page, '.reply .error'), /Paste the client/);
+  await reply(page, 'Actually, please launch by 1 August 2027.'); assert.match(await page.locator('.changes').innerText(), /Contradicts an earlier point/);
+});
+test('brief: edit, add, remove and undo, with honest labels', async (c) => {
+  const { page } = c; await openRequest(c, CLASH); await tab(page, 'brief');
+  const line = page.locator('.brief textarea').first(), was = await line.inputValue(); await line.fill('Online store for cakes'); await line.press('Enter'); assert.match(await page.locator('.brief').innerText(), /Edited by you/);
+  await page.getByLabel('Add to Budget').fill('Paid in two parts'); await page.getByLabel('Add to Budget').press('Enter'); assert.match(await page.locator('.brief').innerText(), /Added by you/);
+  const n = await page.locator('.brief li').count(); await page.getByRole('button', { name: 'Remove Paid in two parts' }).click(); assert.equal(await page.locator('.brief li').count(), n - 1);
+  await page.getByRole('button', { name: 'Copy brief' }).click(); assert.match(await clipboard(page), /Online store for cakes \(edited by you\)/);
+  await page.getByRole('button', { name: 'Undo my edits' }).click(); assert.equal(await line.inputValue(), was);
+});
+test('Done Test: tick, edit, add, remove, copy', async (c) => {
+  const { page } = c; await openRequest(c, CLASH); await tab(page, 'brief');
+  await page.locator('.done input[type=checkbox]').first().check(); assert.match(await page.locator('#panel').innerText(), /1 of \d+ done/);
+  const add = page.locator('.done .add input').first(); await add.fill('The owner can export orders'); await add.press('Enter'); await page.getByRole('button', { name: 'Copy checklist' }).click(); const copied = await clipboard(page); assert.match(copied, /\[x\] /); assert.match(copied, /The owner can export orders/);
+  const n = await page.locator('.done input[type=checkbox]').count(); await page.getByRole('button', { name: /^Remove test/ }).first().click(); assert.equal(await page.locator('.done input[type=checkbox]').count(), n - 1);
+});
+test('Who Owes What assigns only what was said', async (c) => {
+  const { page } = c; await openRequest(c, 'We need a website. We will send all the photos. You will set up the hosting.'); await tab(page, 'brief');
+  assert.match(await text(page, '.o-client'), /photos/i); assert.match(await text(page, '.o-builder'), /hosting/i); assert.match(await text(page, '.o-unassigned'), /approval/i);
+});
+test('Start Gate follows the rules the person switches on', async (c) => {
+  const { page } = c; await openRequest(c, VAGUE); await tab(page, 'start'); assert.match(await text(page, '.gate strong'), /not yet/i);
+  await page.locator('.rules summary').click(); for (const box of await page.locator('.rules input[type=checkbox]').all()) await box.uncheck();
+  assert.doesNotMatch(await text(page, '.gate strong'), /not yet/i); await page.locator('#min').fill('90'); assert.match(await text(page, '.gate strong'), /not yet/i);
+  await page.getByRole('button', { name: 'Restore the default rules' }).click(); assert.equal(await page.locator('#min').inputValue(), '0'); assert.match(await text(page, '.gate strong'), /not yet/i);
+  assert.equal(await page.locator('.checkers > li').count(), 6);
+});
+test('Assumption Guard flags promises the client never made', async (c) => {
+  const { page } = c; await openRequest(c, 'We need a website with a contact form.'); await tab(page, 'start'); await page.getByRole('button', { name: 'Check my proposal' }).click(); assert.match(await page.locator('#panel').innerText(), /Paste your proposal first/);
+  await page.fill('#proposal', 'We will build a website with a contact form and a mobile app.'); await page.getByRole('button', { name: 'Check my proposal' }).click();
+  assert.ok((await page.locator('.guard .g-supported, .guard [class*=supported]').count()) >= 1); const bad = await page.locator('.guard > li:not(.g-supported)').allInnerTexts(); assert.ok(bad.some((t) => /mobile app/i.test(t)));
+});
+test('exports download in three formats with the right content', async (c) => {
+  const { page } = c; await openRequest(c, EVIL); await page.fill('#title', 'Asha’s Shop / v2');
+  for (const [format, ext] of [['md', 'md'], ['txt', 'txt'], ['json', 'json']]) {
+    await page.selectOption('#format', format); const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export', exact: true }).click()]);
+    assert.equal(file.suggestedFilename(), `asha-s-shop-v2.${ext}`); const body = readFileSync(await file.path(), 'utf8');
+    if (ext === 'json') assert.equal(JSON.parse(body).request, EVIL); else assert.match(body, /contact form/i);
+    if (ext === 'md') { assert.doesNotMatch(body, /<(script|img|b)\b/); assert.doesNotMatch(body, /\]\(javascript/); }
+  }
+  await page.getByRole('button', { name: 'Copy whole brief' }).click(); assert.match(await clipboard(page), /ASHA/);
+});
+test('HTML in a request, a reply, a title and an edit stays text', async (c) => {
+  const { page } = c; await openRequest(c, EVIL); await page.fill('#title', EVIL.slice(0, 80)); assert.equal(await page.locator('.paper').innerText(), EVIL);
+  await reply(page, EVIL); await tab(page, 'brief'); await page.getByLabel('Add to Budget').fill(EVIL); await page.getByLabel('Add to Budget').press('Enter');
+  for (const t of ['review', 'brief', 'ask', 'update', 'start']) { await tab(page, t); assert.equal(await page.locator('main img, main script, main b b').count(), 0); }
+  await page.reload(); await page.locator('.summary').waitFor(); assert.equal(await page.evaluate(() => (window as never as { __pwned?: number }).__pwned), undefined);
+});
+test('work survives a reload, and Reset and Delete can be undone', async (c) => {
+  const { page } = c; await openRequest(c, CLASH); await page.fill('#title', 'Cake shop'); await reply(page, 'We also want a photo gallery.'); await page.getByRole('button', { name: /^Approve/ }).first().click();
+  await page.waitForTimeout(100); const score = await text(page, '.dial text'); await page.reload(); assert.equal(await page.inputValue('#title'), 'Cake shop'); assert.equal(await text(page, '.dial text'), score); await tab(page, 'update'); assert.match(await page.locator('.ledger').innerText(), /Approved/);
+  await page.getByRole('button', { name: 'Reset' }).click(); assert.equal(await page.locator('.summary').count(), 0); await page.getByRole('button', { name: 'Undo' }).click(); assert.equal(await page.inputValue('#title'), 'Cake shop');
+  await page.getByRole('button', { name: 'New request' }).click(); await page.getByRole('button', { name: 'Delete Cake shop' }).click(); assert.equal(await page.locator('.saved').count(), 0); await page.getByRole('button', { name: 'Undo' }).click(); assert.equal(await page.inputValue('#title'), 'Cake shop');
+});
+test('editing the request analyses it again and Cancel leaves it alone', async (c) => {
+  const { page } = c; await openRequest(c, VAGUE); await page.getByRole('button', { name: 'Edit' }).click(); await page.fill('#edit-request', 'x'); await page.getByRole('button', { name: 'Cancel' }).click(); assert.equal(await page.locator('.paper').innerText(), VAGUE);
+  const score = +(await text(page, '.dial text')); await page.getByRole('button', { name: 'Edit' }).click(); await page.fill('#edit-request', 'We need a 5-page website with a blog. Please launch by 10 June 2027.'); await page.getByRole('button', { name: 'Analyse again' }).click(); assert.ok(+(await text(page, '.dial text')) > score);
+});
+test('damaged storage does not break the page', async ({ page, url }) => { await page.goto(`${url}#workspace`); await page.locator('#request').waitFor(); assert.equal(await page.locator('.saved').count(), 0); },
+  { init: () => { localStorage.setItem('faultline:v2:analyses', '[{"version":2,"id":5},null,{"version":2,"id":"a","request":"x","changes":[{}],"brief":7}'); localStorage.setItem('faultline:v2:current', 'nope'); } });
+test('blocked storage shows a warning and the work goes on', async (c) => { await openRequest(c, VAGUE); assert.match(await c.page.locator('.warn').first().innerText(), /blocking storage/); },
+  { init: () => { Storage.prototype.setItem = () => { throw new Error('blocked'); }; } });
+test('tabs work with the arrow keys and every control has a name', async (c) => {
+  const { page } = c; await openRequest(c, CLASH); await page.focus('#tab-review'); await page.keyboard.press('ArrowRight'); assert.equal(await page.locator('#tab-brief').getAttribute('aria-selected'), 'true');
+  for (const t of ['review', 'brief', 'ask', 'update', 'start']) { await tab(page, t); const bare = await page.evaluate(() => [...document.querySelectorAll('button, input, select, textarea, a')].filter((e) => { const x = e as HTMLInputElement; return !(x.textContent?.trim() || x.getAttribute('aria-label') || x.labels?.length); }).map((e) => e.outerHTML.slice(0, 90))); assert.deepEqual(bare, []); }
+});
+
+/* Other pages */
+test('Replay the Drift: next, back, jump, play to the end and play again', async ({ page, url }) => {
+  await page.goto(`${url}#replay`); const at = () => page.locator('.timeline button').evaluateAll((els) => els.findIndex((e) => e.getAttribute('aria-current') === 'step')); await page.locator('.timeline').waitFor();
+  await page.getByRole('button', { name: 'Next' }).click(); assert.equal(await at(), 1); await page.getByRole('button', { name: 'Back' }).click(); assert.equal(await at(), 0); await page.locator('.timeline button').nth(3).click(); assert.equal(await at(), 3);
+  await page.locator('.player select').selectOption('2'); await page.getByRole('button', { name: 'Play' }).click(); await page.getByRole('button', { name: 'Play again' }).waitFor({ timeout: 8000 }); assert.equal(await at(), 4); assert.doesNotMatch(await text(page, '.effect .verdict strong'), /not yet/i);
+  await page.getByRole('button', { name: 'Play again' }).click(); assert.equal(await at(), 0); await page.getByRole('button', { name: 'Pause' }).click(); assert.equal(await at(), 0);
+});
+test('Try to Crack It: each addition changes the live result', async ({ page, url }) => {
+  await page.goto(`${url}#crack`); await page.locator('.compare').waitFor(); assert.match(await text(page, '.compare .delta'), /No change/);
+  for (const b of await page.locator('.steps .btn').all()) { await b.click(); assert.ok(await b.isDisabled()); }
+  assert.match(await text(page, '.compare .delta'), /Up .*better/); assert.doesNotMatch(await page.locator('.pair .verdict strong').nth(1).innerText(), /not yet/i);
+  await page.getByRole('button', { name: 'Start over' }).click(); assert.match(await text(page, '.compare .delta'), /No change/); await page.locator('.steps select').selectOption({ index: 3 }); assert.equal(await page.inputValue('#v0'), await page.inputValue('#v1'));
+});
+test('Scorecard: totals match the rows, failures stay visible, run again works', async ({ page, url }) => {
+  await page.goto(`${url}#scorecard`); await page.getByRole('button', { name: 'Run again' }).click(); await page.getByRole('status').filter({ hasText: 'checks pass' }).waitFor(); const whole = await page.locator('main').innerText(); const m = /(\d+)\s*of (\d+) checks pass/.exec(whole); assert.ok(m, 'no total');
+  const shown = await page.locator('summary').count(); await page.getByLabel('Only show failures').check(); const failing = await page.locator('summary').count(); assert.ok(failing < shown); assert.equal(failing > 0, +m[1] < +m[2]);
+});
+test('home: menu links, story dots and the 3D setting', async ({ page, url }) => {
+  await page.goto(url); assert.equal(await page.locator('.dots button').count(), 6); await page.locator('.dots button').nth(5).click(); await page.waitForFunction(() => document.querySelectorAll('.dots button')[5].getAttribute('aria-current') === 'step', null, { timeout: 6000 });
+  await page.locator('footer select').selectOption('auto'); await page.locator('footer select').selectOption('off'); assert.equal(await page.locator('.sky canvas').count(), 0); await page.reload(); assert.equal(await page.locator('footer select').inputValue(), 'off');
+  for (const [name, hash] of [['Replay the Drift', 'replay'], ['Try to Crack It', 'crack'], ['Scorecard', 'scorecard'], ['Start checking', 'workspace']]) { await page.locator('#site-nav').getByRole('link', { name }).click(); await page.locator('main h1').waitFor(); assert.equal(new URL(page.url()).hash, `#${hash}`); }
+  await page.goBack(); assert.equal(new URL(page.url()).hash, '#scorecard');
+});
+test('3D film starts, draws and moves with the scroll', async ({ page, url }) => {
+  await page.goto(url); await page.locator('.sky canvas.in').waitFor({ timeout: 45000 });
+  const shot = (p: number) => page.evaluate((at) => { (window as never as { __film: { renderAt(p: number): void } }).__film.renderAt(at); return document.querySelector<HTMLCanvasElement>('.sky canvas')!.toDataURL('image/jpeg', 0.5); }, p); const a = await shot(0), b = await shot(9.5); assert.ok(a.length > 8000, 'the first frame looks empty'); assert.notEqual(a, b);
+}, { motion: 'low', width: 640, height: 400 });
+test('no WebGL still gives a full home page', async ({ page, url }) => { await page.goto(url); await page.waitForTimeout(800); assert.equal(await page.locator('.sky canvas').count(), 0); assert.ok(await page.locator('.poster:not(.hidden)').isVisible()); assert.ok(await page.locator('h1').isVisible()); },
+  { motion: 'auto', init: () => { HTMLCanvasElement.prototype.getContext = (() => null) as never; } });
+for (const [w, h] of [[360, 740], [768, 1024], [1024, 768]]) test(`no sideways scroll at ${w}px, and the menu works`, async (c) => {
+  const { page, url } = c; await page.goto(url); await noOverflow(page, 'home'); for (const p of ['replay', 'crack', 'scorecard']) { await page.goto(`${url}#${p}`); await page.locator('main h1').waitFor(); await noOverflow(page, p); }
+  await openRequest(c, `${CLASH} ${'https://example.com/' + 'a'.repeat(180)}`); for (const t of ['review', 'brief', 'ask', 'update', 'start']) { await tab(page, t); await noOverflow(page, t); }
+  const menu = page.locator('.menu-btn'); if (await menu.isVisible()) { await menu.click(); await page.locator('#site-nav').getByRole('link', { name: 'Scorecard' }).click(); await page.waitForURL(/#scorecard/); await page.locator('.menu-btn[aria-expanded=false]').waitFor(); }
+}, { width: w, height: h });
+
+async function main() {
+  if (!chrome) { console.error('Chrome was not found. Install Google Chrome, or set CHROME_PATH.'); process.exit(2); }
+  if (!existsSync('dist/index.html')) { console.error('Run "npm run build" first.'); process.exit(2); }
+  const server = await preview({ preview: { port: 4319, strictPort: false }, logLevel: 'error' });
+  const url = server.resolvedUrls!.local[0];
+  const browser = await chromium.launch({ executablePath: chrome, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const list = tests.filter((t) => !only || t.name.toLowerCase().includes(only.toLowerCase())), failed: string[] = [], began = Date.now();
+  const one = async (t: (typeof tests)[number]) => {
+    const context = await browser.newContext({ viewport: { width: t.options.width ?? 1280, height: t.options.height ?? 800 }, reducedMotion: 'no-preference', permissions: ['clipboard-read', 'clipboard-write'] });
+    const page = await context.newPage(), noise: string[] = []; page.setDefaultTimeout(8000);
+    page.on('pageerror', (e) => noise.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') noise.push(m.text()); });
+    await page.addInitScript((m) => { if (!localStorage.getItem('faultline:v2:motion')) try { localStorage.setItem('faultline:v2:motion', m); } catch { /* blocked on purpose */ } }, t.options.motion ?? 'off');
+    if (t.options.init) await page.addInitScript(t.options.init);
+    try { await t.run({ page, context, url }); assert.deepEqual(noise, [], 'the page logged errors'); console.log(`pass  ${t.name}`); }
+    catch (e) { failed.push(t.name); console.log(`FAIL  ${t.name}\n      ${String((e as Error).message).split('\n').slice(0, 6).join('\n      ')}`); }
+    await context.close();
+  };
+  /* Copy tests share one system clipboard, so tests that use it run one after another. */
+  const usesClipboard = (t: (typeof tests)[number]) => t.run.toString().includes('clipboard(');
+  const queue = list.filter((t) => !usesClipboard(t)), worker = async () => { for (let t = queue.shift(); t; t = queue.shift()) await one(t); };
+  await Promise.all([worker(), worker(), (async () => { for (const t of list.filter(usesClipboard)) await one(t); })()]);
+  await browser.close(); await server.close();
+  console.log(`\n${list.length - failed.length} of ${list.length} browser tests pass (${((Date.now() - began) / 1000).toFixed(1)} s)`);
+  process.exit(failed.length ? 1 : 0);
+}
+void main();
