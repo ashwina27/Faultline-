@@ -9,6 +9,7 @@
     "test": "vitest run",
     "test:e2e": "tsx tests/e2e.ts",
     "train": "tsx scripts/train.ts",
+    "icons": "tsx scripts/icons.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

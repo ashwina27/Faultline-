@@ -22,8 +22,8 @@ export const SHOTS: Shot[] = [
   { cam: [0, 0.2, 27], look: [-7.2, 0, 0], split: 1, open: 0.05, ring: -2, tall: { cam: [0, 0, 41], look: [0, -5, 0] } },
   { cam: [0, 0, 11], look: [0, 0, -30], split: 1, open: 1, ring: -2 },
   { cam: [-1.8, -0.6, -13], look: [2.2, 0.9, -30], split: 1, open: 1, ring: -2, tall: { cam: [-2.5, -1, -11], look: [3, -1.2, -28] } },
-  { cam: [1.9, -0.1, -42], look: [-1.6, 0.1, -50], split: 1, open: 1, ring: -2, tall: { cam: [1.6, -0.6, -39.5], look: [-3.7, -1.6, -50] } },
-  { cam: [0, -0.6, -57], look: [0, -0.2, -78], split: 1, open: 1, ring: -2 },
+  { cam: [1.9, -0.1, -41], look: [-8.4, 0.1, -50], split: 1, open: 1, ring: -2, tall: { cam: [1.6, -0.6, -39.5], look: [-3.7, -1.6, -50] } },
+  { cam: [0, -0.6, -57], look: [-6.4, -0.2, -78], split: 1, open: 1, ring: -2, tall: { cam: [0, -0.6, -55], look: [0, -6.5, -78] } },
 ];
 
 export interface Film { setProgress: (p: number) => void; setTier: (t: Tier) => void; dispose: () => void; renderAt: (p: number, time?: number) => void }

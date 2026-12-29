@@ -23,7 +23,7 @@ export function Crack() {
   ];
   return (
     <div className="crack">
-      <div className="intro"><h1>{t('Try to Crack It')}</h1><p>{t('Reword the request until the verdict changes. Both sides are analysed as you type.')}</p></div>
+      <div className="intro"><h1>{t('Try to Crack It')}</h1><p>{t('Reword the request until the verdict changes.')}</p></div>
       <div className="pair">
         {([['Original', left, setLeft, a], ['Your version', right, setRight, b]] as const).map(([name, text, set, x], n) => (
           <section key={name}><label htmlFor={`v${n}`}><h2>{t(name)}</h2></label><textarea id={`v${n}`} rows={7} maxLength={MAX_LENGTH} value={text} onChange={(e) => set(e.target.value)} />

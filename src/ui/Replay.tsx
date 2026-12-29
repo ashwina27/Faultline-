@@ -33,7 +33,7 @@ export function Replay() {
   const keys = [...new Set(steps.flatMap((x) => Object.keys(x.a.decisions)))];
   return (
     <div className="replay">
-      <div className="intro"><h1>{t('Replay the Drift')}</h1><p>{t('A fictional bakery sends one message and four replies. Every step runs the real engine, with each change approved.')}</p></div>
+      <div className="intro"><h1>{t('Replay the Drift')}</h1><p>{t('A fictional bakery changes its mind four times.')}</p></div>
       <div className="player">
         <div className="row"><button type="button" className="btn" onClick={() => { if (i >= end) setI(0); setPlaying(!playing); }}>{t(playing ? 'Pause' : i >= end ? 'Play again' : 'Play')}</button>
           <button type="button" className="btn ghost" disabled={i === 0} onClick={() => go(i - 1)}>{t('Back')}</button><button type="button" className="btn ghost" disabled={i === end} onClick={() => go(i + 1)}>{t('Next')}</button>

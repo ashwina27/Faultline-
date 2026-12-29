@@ -5,7 +5,7 @@ import { buildBrief, compile, toText } from '../../engine/brief';
 import type { BriefLine } from '../../engine/brief';
 import { doneTest } from '../../engine/acceptance';
 import { newId } from '../../engine/analyse';
-import { CopyButton, Section } from '../kit';
+import { CopyButton, Fold, Section } from '../kit';
 import { locale, t } from '../../i18n';
 
 /** Generated lines follow the interface language. Anything a person typed stays as typed. */
@@ -20,7 +20,7 @@ export function Brief({ session, a, change }: PanelProps) {
   const edited = Object.keys(b.edits).length || b.removed.length || b.added.length;
   return (
     <>
-      <Section title={t('Project brief')} note={t('Built from confirmed points only. Your own changes are labelled, so nobody mistakes them for the client’s words.')} actions={<><CopyButton text={() => toText(compile(session, a, false, t))}>Copy brief</CopyButton>{edited ? <button type="button" className="btn ghost small" onClick={() => setBrief({ edits: {}, removed: [], added: [] })}>{t('Undo my edits')}</button> : null}</>}>
+      <Section title={t('Project brief')} note={t('Built from confirmed points only.')} actions={<><CopyButton text={() => toText(compile(session, a, false, t))}>{t('Copy brief')}</CopyButton>{edited ? <button type="button" className="btn ghost small" onClick={() => setBrief({ edits: {}, removed: [], added: [] })}>{t('Undo my edits')}</button> : null}</>}>
         <div className="brief">{sections.map((s) => (
           <section key={s.id}><h3>{t(s.title)}</h3>
             <ul>{s.lines.map((l) => <li key={l.id} className={`l-${l.state}`}>
@@ -31,7 +31,7 @@ export function Brief({ session, a, change }: PanelProps) {
             <Add label={t('Add to {x}', { x: t(s.title) })} add={(text) => setBrief({ added: [...b.added, { id: newId('u'), section: s.id, text }] })} />
           </section>))}</div>
       </Section>
-      <Section title={t('Done Test')} note={all.length ? t('A checklist for each confirmed deliverable. {n} of {m} done.', { n: ticked, m: all.length }) : t('A checklist appears here once a deliverable is confirmed.')} actions={all.length ? <CopyButton text={() => groups.map((g) => `${t(g.title)}\n${g.tests.map((x) => `[${x.checked ? 'x' : ' '}] ${text(x)}`).join('\n')}`).join('\n\n')}>Copy checklist</CopyButton> : undefined}>
+      <Fold title={t('Done Test')} count={all.length ? t('{n} of {m} done', { n: ticked, m: all.length }) : 0} note={all.length ? undefined : t('A checklist appears here once a deliverable is confirmed.')} actions={all.length ? <CopyButton text={() => groups.map((g) => `${t(g.title)}\n${g.tests.map((x) => `[${x.checked ? 'x' : ' '}] ${text(x)}`).join('\n')}`).join('\n\n')}>{t('Copy checklist')}</CopyButton> : undefined}>
         <div className="done">{groups.map((g) => (
           <section key={g.id}><h3>{t(g.title)}</h3>{g.quote && <p className="from">{t('Client')}: “{g.quote}”</p>}
             <ul>{g.tests.map((c) => <li key={c.id}><input type="checkbox" id={`t-${c.id}`} checked={c.checked} aria-label={t('Done: {x}', { x: text(c) })} onChange={(e) => setDone({ checked: { ...d.checked, [c.id]: e.target.checked } })} />
@@ -40,13 +40,13 @@ export function Brief({ session, a, change }: PanelProps) {
               <button type="button" className="plain" aria-label={t('Remove test {x}', { x: text(c) })} onClick={() => (c.added ? setDone({ added: d.added.filter((y) => y.id !== c.id) }) : setDone({ removed: [...d.removed, c.id] }))}>{t('Remove')}</button></li>)}</ul>
             <Add label={t('Add a test for {x}', { x: t(g.title) })} add={(text) => setDone({ added: [...d.added, { id: newId('t'), group: g.id, text }] })} /></section>))}
           {!groups.length && <Add label={t('Add your own check')} add={(text) => setDone({ added: [...d.added, { id: newId('t'), group: 'own', text }] })} />}</div>
-      </Section>
-      <Section title={t('Who Owes What')} note={t('Only what the client said. If nobody is named, it stays Unassigned.')}>
+      </Fold>
+      <Fold title={t('Who Owes What')} count={a.owners.Client.length + a.owners.Builder.length + a.owners.Unassigned.length}>
         <div className="owes">{(['Client', 'Builder', 'Unassigned'] as const).map((o) => <section key={o} className={`o-${o.toLowerCase()}`}><h3>{t(o)}</h3><ul>{a.owners[o].map((x) => <li key={x.id}>{t(x.text)}{x.quote && <q>{x.quote}</q>}</li>)}{!a.owners[o].length && <li className="none">{t(o === 'Unassigned' ? 'Everything has an owner.' : 'Nothing agreed yet.')}</li>}</ul></section>)}</div>
-      </Section>
-      <Section title={t('Agreement Sheet')} note={t('One page with what is agreed, what is left out and what is still open, with space for two signatures.')} actions={<button type="button" className="btn small" onClick={() => window.print()}>{t('Print or save as PDF')}</button>}>
+      </Fold>
+      <Fold title={t('Agreement Sheet')} actions={<button type="button" className="btn small" onClick={() => window.print()}>{t('Print or save as PDF')}</button>}>
         <p className="hint">{t('This is a summary of what was said, not a legal contract.')}{a.gate.ready ? '' : ` ${t('Some points are still open, and the sheet says so.')}`}</p>
-      </Section>
+      </Fold>
       {createPortal(<Agreement session={session} a={a} />, document.body)}
     </>
   );

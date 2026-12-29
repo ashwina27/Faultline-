@@ -15,6 +15,7 @@ const chrome = CHROMES.find((p) => p && existsSync(p));
 const [part, parts] = (process.env.SHARD ?? '0/1').split('/').map(Number);
 const remote = process.env.CDP_URL, only = process.argv[2];
 
+const HINDI = /[\u0900-\u097F]/;
 const VAGUE = 'Build a modern website quickly.';
 const CLASH = 'We need an online store with login and a blog. Please launch by 10 June. The site must be live by 24 May. Users should log in to order. No login please, it scares people away.';
 const EVIL = '<img src=x onerror="window.__pwned=1"><script>window.__pwned=1</script> We need a website with a <b>contact form</b>. [click](javascript:alert(1)) "quotes" & ampersands.';
@@ -37,9 +38,11 @@ const saved = async (p: Page, act: () => Promise<unknown>): Promise<{ name: stri
   });
   await act(); return (await p.waitForFunction(() => (window as never as { __file?: { name: string; body: string } }).__file)).jsonValue() as Promise<{ name: string; body: string }>;
 };
-const openRequest = async ({ page, url }: Ctx, request: string) => { await page.goto(`${url}#workspace`); await page.fill('#request', request); await page.getByRole('button', { name: 'Analyse request' }).click(); await page.locator('.summary').waitFor(); };
+const openRequest = async ({ page, url }: Ctx, request: string) => { await page.goto(`${url}#workspace`); await page.fill('#request', request); await page.getByRole('button', { name: 'Analyse request' }).click(); await page.locator('.summary').waitFor(); await unfold(page); };
 const TABS = ['review', 'brief', 'ask', 'update', 'compare', 'start'];
-const tab = (p: Page, id: string) => p.click(`#tab-${id}`);
+/** Opens a step and every closed part in it. One test below checks that they start closed. */
+const unfold = (p: Page) => p.evaluate(() => document.querySelectorAll<HTMLDetailsElement>('details.fold').forEach((d) => { d.open = true; }));
+const tab = async (p: Page, id: string) => { await p.click(`#tab-${id}`); await unfold(p); };
 const reply = async (p: Page, words: string) => { await tab(p, 'update'); await p.fill('#reply', words); await p.getByRole('button', { name: 'Read reply' }).click(); };
 const noOverflow = async (p: Page, where: string) => { const extra = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(extra <= 0, `${where} scrolls sideways by ${extra}px`); };
 
@@ -165,8 +168,18 @@ test('tabs work with the arrow keys and every control has a name', async (c) => 
   for (const t of TABS) { await tab(page, t); const bare = await page.evaluate(() => [...document.querySelectorAll('button, input, select, textarea, a')].filter((e) => { const x = e as HTMLInputElement; return !(x.textContent?.trim() || x.getAttribute('aria-label') || x.labels?.length); }).map((e) => e.outerHTML.slice(0, 90))); assert.deepEqual(bare, []); }
 });
 
+test('closed parts start closed, open with a click and stay open after a change', async (c) => {
+  const { page, url } = c; await page.goto(`${url}#workspace`); await page.fill('#request', CLASH); await page.getByRole('button', { name: 'Analyse request' }).click(); await page.locator('.summary').first().waitFor();
+  assert.ok((await page.locator('.fold').count()) >= 4); assert.equal(await page.locator('.fold[open]').count(), 0); assert.ok(await page.locator('.reqs').isVisible());
+  const clash = page.locator('.fold', { has: page.locator('.clashes') }).first(); await clash.locator('summary').first().click(); assert.ok(await clash.locator('.versus').first().isVisible());
+  await page.fill('#title', 'Still open'); assert.equal(await page.locator('.fold[open]').count(), 1);
+});
+test('home: every feature has a name and a 3D icon that loads', async ({ page, url }) => {
+  await page.goto(url); assert.equal(await page.locator('.icons li').count(), 26); assert.equal(new Set(await page.locator('.icons b').allInnerTexts()).size, 26); await page.locator('.small-icons').scrollIntoViewIfNeeded();
+  await page.evaluate(() => document.querySelectorAll<HTMLImageElement>('.icons img').forEach((i) => { i.loading = 'eager'; })); await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('.icons img')].every((i) => i.complete && i.naturalWidth === 384));
+});
+
 /* Round 2 features */
-const HINDI = /[\u0900-\u097F]/;
 test('Hindi: switches at once, keeps the client’s words, survives a reload and switches back', async (c) => {
   const { page } = c; await openRequest(c, CLASH); const quotes = await page.locator('.req q').allInnerTexts(), points = await page.locator('.reqs > li').count();
   await page.locator('.tool.lang').click(); await page.waitForFunction(() => document.documentElement.lang === 'hi'); assert.match(await page.locator('main h1').first().innerText(), HINDI);
@@ -212,11 +225,11 @@ test('Agreement Sheet is the only thing on the printed page', async (c) => {
   const { page } = c; await openRequest(c, CLASH); await tab(page, 'brief'); await page.evaluate(() => { window.print = () => { (window as never as { __printed: string }).__printed = document.querySelector('.paper-sheet')?.textContent ?? ''; }; });
   await page.getByRole('button', { name: 'Print or save as PDF' }).click(); await page.waitForFunction(() => (window as never as { __printed?: string }).__printed); assert.match(await page.evaluate(() => (window as never as { __printed: string }).__printed), /Online store/);
 });
-test('Fault Finder reads exact positions, copies a citation and can be switched off', async (c) => {
-  const { page } = c; await openRequest(c, CLASH); await page.locator('.tool.find').click(); const mark = page.locator('.paper mark[data-ref]').first(); await mark.hover(); const words = await mark.innerText();
-  await page.waitForFunction(() => /characters \d+ to \d+/.test(document.querySelector('.finder pre')?.textContent ?? '')); const [, from, to] = /characters (\d+) to (\d+)/.exec((await page.locator('.finder pre').textContent())!)!; assert.ok(CLASH.slice(+from, +to).includes(words));
-  await page.keyboard.press('c'); await page.waitForFunction(() => document.querySelector('.finder pre')?.textContent === 'Copied'); assert.ok((await clipboard(page)).startsWith(`“${CLASH.slice(+from, +to)}”`));
-  await page.locator('.tool.find').click(); assert.equal(await page.locator('.finder').count(), 0); await page.reload(); await page.locator('.summary').waitFor(); assert.equal(await page.locator('.finder').count(), 0);
+test('bubble cursor follows the mouse, stays out of the way and can be switched off', async ({ page, url }) => {
+  await page.goto(url); await page.locator('.bubble').waitFor({ state: 'attached' }); await page.mouse.move(300, 300); await page.locator('.bubble.in').waitFor(); await page.mouse.move(520, 340); const spot = await page.locator('.bubble .dot').boundingBox(); assert.ok(Math.abs(spot!.x + 4 - 520) < 1 && Math.abs(spot!.y + 4 - 340) < 1);
+  await page.waitForFunction(() => { const b = document.querySelector('.bubble span')!.getBoundingClientRect(); return Math.abs(b.x + b.width / 2 - 520) < 6 && Math.abs(b.y + b.height / 2 - 340) < 6; });
+  assert.equal(await page.evaluate(() => !!document.elementFromPoint(520, 340)?.closest('.bubble')), false);
+  await page.locator('.switch input').uncheck(); assert.equal(await page.locator('.bubble').count(), 0); await page.reload(); await page.locator('.switch').waitFor(); assert.equal(await page.locator('.bubble').count(), 0);
 });
 
 /* Other pages */
@@ -237,7 +250,7 @@ test('Scorecard: totals match the rows, failures stay visible, run again works',
   const shown = await page.locator('summary').count(); await page.getByLabel('Only show failures').check(); const failing = await page.locator('summary').count(); assert.ok(failing < shown); assert.equal(failing > 0, +m[1] < +m[2]);
 });
 test('home: menu links, story dots and the 3D setting', async ({ page, url }) => {
-  await page.goto(url); assert.equal(await page.locator('.dots button').count(), 7); await page.locator('.dots button').nth(6).click(); await page.waitForFunction(() => document.querySelectorAll('.dots button')[6].getAttribute('aria-current') === 'step', null, { timeout: 6000 });
+  await page.goto(url); assert.equal(await page.locator('.dots button').count(), 5); await page.locator('.dots button').nth(4).click(); await page.waitForFunction(() => document.querySelectorAll('.dots button')[4].getAttribute('aria-current') === 'step', null, { timeout: 6000 });
   await page.locator('footer select').selectOption('auto'); await page.locator('footer select').selectOption('off'); assert.equal(await page.locator('.sky canvas').count(), 0); await page.reload(); assert.equal(await page.locator('footer select').inputValue(), 'off');
   for (const [name, hash] of [['Replay the Drift', 'replay'], ['Try to Crack It', 'crack'], ['Scorecard', 'scorecard'], ['Start checking', 'workspace']]) { await page.locator('#site-nav').getByRole('link', { name }).click(); await page.locator('main h1').waitFor(); assert.equal(new URL(page.url()).hash, `#${hash}`); }
   await page.goBack(); assert.equal(new URL(page.url()).hash, '#scorecard');
@@ -247,7 +260,7 @@ test('3D film starts, draws and moves with the scroll', async ({ page, url }) =>
   const shot = (p: number) => page.evaluate((at) => { (window as never as { __film: { renderAt(p: number): void } }).__film.renderAt(at); return document.querySelector<HTMLCanvasElement>('.sky canvas')!.toDataURL('image/jpeg', 0.5); }, p); const a = await shot(0), b = await shot(9.5); assert.ok(a.length > 8000, 'the first frame looks empty'); assert.notEqual(a, b);
 }, { motion: 'low', width: 640, height: 400 });
 test('3D film started part-way down the page copes with a first frame stamped in the past', async ({ page, url }) => {
-  await page.goto(url); await page.evaluate(() => scrollTo({ top: innerHeight * 5, behavior: 'instant' })); await page.locator('footer select').selectOption('medium'); await page.locator('.sky canvas.in').waitFor({ timeout: 45000 }); await page.waitForTimeout(1500);
+  await page.goto(url); await page.evaluate(() => scrollTo({ top: innerHeight * 3, behavior: 'instant' })); await page.locator('footer select').selectOption('medium'); await page.locator('.sky canvas.in').waitFor({ timeout: 45000 }); await page.waitForTimeout(1500);
 }, { width: 500, height: 320, init: () => { const real = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => real((t) => f(t - 300)); } });
 test('no WebGL still gives a full home page', async ({ page, url }) => { await page.goto(url); await page.waitForTimeout(800); assert.equal(await page.locator('.sky canvas').count(), 0); assert.ok(await page.locator('.poster:not(.hidden)').isVisible()); assert.ok(await page.locator('h1').isVisible()); },
   { motion: 'auto', init: () => { HTMLCanvasElement.prototype.getContext = (() => null) as never; } });

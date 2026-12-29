@@ -39,6 +39,10 @@ export function Dial({ total, parts, size = 132 }: { total: number; parts: { cat
     </svg>
   );
 }
+/** A part of the page that stays closed until someone wants it. The count says whether it is worth opening. */
+export const Fold = ({ title, count, note, children, actions }: { title: string; count?: ReactNode; note?: ReactNode; children: ReactNode; actions?: ReactNode }) => (
+  <details className="fold"><summary><h2>{title}</h2>{count !== undefined && <span className="count">{count}</span>}</summary><div className="fold-body">{note && <p className="hint">{note}</p>}{actions && <div className="row">{actions}</div>}{children}</div></details>
+);
 export const Section = ({ id, title, note, children, actions }: { id?: string; title: string; note?: ReactNode; children: ReactNode; actions?: ReactNode }) => (
   <section id={id} className="block"><div className="block-head"><div><h2>{title}</h2>{note && <p>{note}</p>}</div>{actions && <div className="row">{actions}</div>}</div>{children}</section>
 );

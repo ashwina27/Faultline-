@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Home } from './Home';
 import { Mark } from './kit';
-import { Finder, MOUSE, finderOn, saveFinder } from './Finder';
+import { Bubble, BubbleSwitch, MOUSE, bubbleOn } from './Bubble';
 import { PREFIX } from '../engine/link';
 import { setLang, t, useLang } from '../i18n';
 
@@ -20,11 +20,10 @@ export function App() {
   const lang = useLang();
   const [page, setPage] = useState<Page>(read);
   const [menu, setMenu] = useState(false), [mouse, setMouse] = useState(() => matchMedia(MOUSE).matches);
-  const place = page === 'home' ? 'home' : 'work', [finder, setFinder] = useState(() => finderOn(place));
+  const [bubble, setBubble] = useState(bubbleOn);
   const main = useRef<HTMLElement>(null), first = useRef(true);
   useEffect(() => { const f = () => { setPage(read()); setMenu(false); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
   useEffect(() => { const m = matchMedia(MOUSE), f = () => setMouse(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
-  useEffect(() => setFinder(finderOn(place)), [place]);
   useEffect(() => { document.title = `${t(TITLES[page])} · Faultline`; }, [page, lang]);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
@@ -45,17 +44,16 @@ export function App() {
             <a className="btn small" href="#workspace" aria-current={page === 'workspace' ? 'page' : undefined}>{t('Start checking')}</a>
           </nav>
           {speak}
-          {mouse && <button type="button" className="tool find" aria-pressed={finder} aria-label={t('Fault Finder pointer')} title={t('Fault Finder pointer')} onClick={() => { saveFinder(place, !finder); setFinder(!finder); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 11H9M15 14H23M11 1V9M14 15V23" /></svg></button>}
         </div>
       </header>
       <main id="main" ref={main} tabIndex={-1} className={page === 'home' ? '' : 'page'}>
-        {page === 'home' ? <Home /> : (
+        {page === 'home' ? <Home extra={mouse && <BubbleSwitch on={bubble} set={setBubble} />} /> : (
           <Suspense fallback={<p className="loading" role="status">{t('Loading…')}</p>}>
             {page === 'workspace' && <Workspace />}{page === 'replay' && <Replay />}{page === 'crack' && <Crack />}{page === 'scorecard' && <Scorecard />}
           </Suspense>
         )}
       </main>
-      {mouse && finder && <Finder />}
+      {mouse && bubble && <Bubble />}
     </>
   );
 }

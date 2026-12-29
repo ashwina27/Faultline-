@@ -49,9 +49,9 @@ function Paste({ list, start, open, remove }: { list: Session[]; start: (t: stri
       <Poster back />
       <form onSubmit={(e) => { e.preventDefault(); submit(); }}>
         <h1><label htmlFor="request">{t('Paste the client’s request')}</label></h1>
-        <textarea id="request" ref={box} value={text} rows={11} placeholder={t('An email, a chat message or meeting notes. English only for now.')} aria-invalid={!!error} aria-describedby="request-note" onChange={(e) => { setText(e.target.value); setError(''); }} onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submit(); }} />
+        <textarea id="request" ref={box} value={text} rows={11} placeholder={t('An email or a chat, in English')} aria-invalid={!!error} aria-describedby="request-note" onChange={(e) => { setText(e.target.value); setError(''); }} onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submit(); }} />
         <div className="paste-foot"><button type="submit" className="btn">{t('Analyse request')}</button>{text && <button type="button" className="btn ghost" onClick={() => { setText(''); setError(''); box.current?.focus(); }}>{t('Clear text')}</button>}
-          <p id="request-note" className={error ? 'error' : ''} role={error ? 'alert' : undefined}>{error || t('{n} of {m} characters. The text stays in this browser.', { n: text.length.toLocaleString(), m: MAX_LENGTH.toLocaleString() })}</p></div>
+          <p id="request-note" className={error ? 'error' : ''} role={error ? 'alert' : undefined}>{error || t('Your text stays in this browser.')}</p></div>
       </form>
       <aside>
         <h2>{t('Or try a sample')}</h2>
@@ -95,6 +95,7 @@ function Open({ session, list, change, close, clear }: { session: Session; list:
   const props: PanelProps = { session, a, change, pick, picked, go };
   return (
     <>
+      <h1 className="sr">{t('Workspace')}</h1>
       <div className="summary">
         <Dial total={a.completeness.total} parts={a.completeness.categories} size={104} />
         <div className="sum-main">
@@ -105,8 +106,8 @@ function Open({ session, list, change, close, clear }: { session: Session; list:
         <div className="sum-actions">
           <CopyButton className="btn small" text={() => toText(compile(session, a, true, t))}>{t('Copy whole brief')}</CopyButton>
           <span className="export"><label className="sr" htmlFor="format">{t('Export format')}</label><select id="format" value={format} onChange={(e) => setFormat(e.target.value)}><option value="md">{t('Markdown')}</option><option value="txt">{t('Plain text')}</option><option value="json">{t('JSON')}</option></select><button type="button" className="btn ghost small" onClick={save}>{t('Export')}</button></span>
-          <button type="button" className="btn ghost small" onClick={close}>{t('New request')}</button>
-          <button type="button" className="btn ghost small" onClick={clear}>{t('Reset')}</button>
+          <button type="button" className="plain" onClick={close}>{t('New request')}</button>
+          <button type="button" className="plain" onClick={clear}>{t('Reset')}</button>
         </div>
       </div>
       {a.notices.map((n) => <p key={n} className="warn">{t(n)}</p>)}
