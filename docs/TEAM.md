@@ -40,7 +40,26 @@ The team supplied the idea, the feature list, the Round 1 abstract, the black an
 
 Exact versions are in `package.json`.
 
-## Contributions
+## Roles
+
+These are the roles in our Round 1 abstract. AI tools wrote the code, as listed above.
+
+### Ashwina S: technical lead
+
+- **Core workflow:** text extraction, the three labels, quote matching and highlighting.
+- **Key features:** Assumption Guard, Answer-by-Number, Start Gate, Assumption Tree, Collision Detector and Decision Ledger.
+- **Scoring and model:** the risk and completeness rules, and the trained models.
+- **Delivery:** integration, bug fixes and putting the site online.
+
+### Swetha K: design, content and testing
+
+- **Design:** home page, workspace layout, score and checklist screens.
+- **Content:** sample requests, the Replay story and the on-screen text.
+- **Testing:** user sessions, button testing and the accessibility check.
+
+Both members label the shared set of sentences for the agreement score.
+
+### What each of us did in Round 2
 
 To be filled in by the team, in their own words.
 
@@ -49,4 +68,4 @@ To be filled in by the team, in their own words.
 
 ## User testing
 
-No user testing has been recorded yet. For each session, write down the date, who tried it (role only), what they were asked to do, what happened and what changed afterwards.
+No user testing has been recorded yet. The tasks, sample messages and results table are in [USABILITY.md](USABILITY.md).

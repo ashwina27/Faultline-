@@ -78,7 +78,7 @@ The home page opens with a short 3D film. Then one sample request goes through f
 2. **Rules decide the status.** Three small trained models suggest a category, a missed requirement or vague wording. They can never confirm anything.
 3. **A person approves every change.** Client replies become proposals first.
 
-More detail: [architecture](docs/ARCHITECTURE.md) · [data and model](docs/DATA_AND_MODEL.md) · [Round 3 plan](docs/ROADMAP.md) · [team, tools, AI disclosure and user testing](docs/TEAM.md)
+More detail: [architecture](docs/ARCHITECTURE.md) · [data and model](docs/DATA_AND_MODEL.md) · [Round 3 plan](docs/ROADMAP.md) · [usability](docs/USABILITY.md) · [team, tools and AI disclosure](docs/TEAM.md)
 
 ## Known limits
 
