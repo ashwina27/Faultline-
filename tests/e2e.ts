@@ -1,6 +1,7 @@
 /**
  * Browser tests. They drive the production build in Chrome through every workflow a person uses.
- * Run `npm run build` first, then `npm run test:e2e`. Set CHROME_PATH if Chrome is somewhere unusual.
+ * Run `npm run build` first, then `npm run test:e2e`. Set CHROME_PATH if Chrome is somewhere unusual,
+ * or CDP_URL to use a Chrome that is already running, for example on Windows while this runs in WSL.
  */
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -10,7 +11,7 @@ import { preview } from 'vite';
 
 const CHROMES = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/snap/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe'];
 const chrome = CHROMES.find((p) => p && existsSync(p));
-const only = process.argv[2];
+const remote = process.env.CDP_URL, only = process.argv[2];
 
 const VAGUE = 'Build a modern website quickly.';
 const CLASH = 'We need an online store with login and a blog. Please launch by 10 June. The site must be live by 24 May. Users should log in to order. No login please, it scares people away.';
@@ -24,7 +25,18 @@ const test = (name: string, run: Test, options: Options = {}) => tests.push({ na
 
 const text = async (p: Page, sel: string) => { const l = p.locator(sel).first(); return sel.endsWith(' text') ? (await l.textContent()) ?? '' : l.innerText(); };
 const clipboard = (p: Page) => p.evaluate(() => navigator.clipboard.readText());
+/** Runs an action that saves a file and returns the file. A remote Chrome keeps its files, so there the page records them. */
+const saved = async (p: Page, act: () => Promise<unknown>): Promise<{ name: string; body: string }> => {
+  if (!remote) { const [f] = await Promise.all([p.waitForEvent('download'), act()]); return { name: f.suggestedFilename(), body: readFileSync(await f.path(), 'utf8') }; }
+  await p.evaluate(() => {
+    const w = window as never as { __file?: unknown }, make = URL.createObjectURL.bind(URL); w.__file = undefined; let body: Promise<string>;
+    URL.createObjectURL = (b) => { body = (b as Blob).text(); return make(b); };
+    HTMLAnchorElement.prototype.click = function () { const name = this.download; void body.then((text) => { w.__file = { name, body: text }; }); };
+  });
+  await act(); return (await p.waitForFunction(() => (window as never as { __file?: { name: string; body: string } }).__file)).jsonValue() as Promise<{ name: string; body: string }>;
+};
 const openRequest = async ({ page, url }: Ctx, request: string) => { await page.goto(`${url}#workspace`); await page.fill('#request', request); await page.getByRole('button', { name: 'Analyse request' }).click(); await page.locator('.summary').waitFor(); };
+const TABS = ['review', 'brief', 'ask', 'update', 'compare', 'start'];
 const tab = (p: Page, id: string) => p.click(`#tab-${id}`);
 const reply = async (p: Page, words: string) => { await tab(p, 'update'); await p.fill('#reply', words); await p.getByRole('button', { name: 'Read reply' }).click(); };
 const noOverflow = async (p: Page, where: string) => { const extra = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(extra <= 0, `${where} scrolls sideways by ${extra}px`); };
@@ -119,8 +131,8 @@ test('Assumption Guard flags promises the client never made', async (c) => {
 test('exports download in three formats with the right content', async (c) => {
   const { page } = c; await openRequest(c, EVIL); await page.fill('#title', 'Asha’s Shop / v2');
   for (const [format, ext] of [['md', 'md'], ['txt', 'txt'], ['json', 'json']]) {
-    await page.selectOption('#format', format); const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export', exact: true }).click()]);
-    assert.equal(file.suggestedFilename(), `asha-s-shop-v2.${ext}`); const body = readFileSync(await file.path(), 'utf8');
+    await page.selectOption('#format', format); const { name, body } = await saved(page, () => page.getByRole('button', { name: 'Export', exact: true }).click());
+    assert.equal(name, `asha-s-shop-v2.${ext}`);
     if (ext === 'json') assert.equal(JSON.parse(body).request, EVIL); else assert.match(body, /contact form/i);
     if (ext === 'md') { assert.doesNotMatch(body, /<(script|img|b)\b/); assert.doesNotMatch(body, /\]\(javascript/); }
   }
@@ -129,7 +141,7 @@ test('exports download in three formats with the right content', async (c) => {
 test('HTML in a request, a reply, a title and an edit stays text', async (c) => {
   const { page } = c; await openRequest(c, EVIL); await page.fill('#title', EVIL.slice(0, 80)); assert.equal(await page.locator('.paper').innerText(), EVIL);
   await reply(page, EVIL); await tab(page, 'brief'); await page.getByLabel('Add to Budget').fill(EVIL); await page.getByLabel('Add to Budget').press('Enter');
-  for (const t of ['review', 'brief', 'ask', 'update', 'start']) { await tab(page, t); assert.equal(await page.locator('main img, main script, main b b').count(), 0); }
+  for (const t of TABS) { await tab(page, t); assert.equal(await page.locator('main img, main script, main b b').count(), 0); }
   await page.reload(); await page.locator('.summary').waitFor(); assert.equal(await page.evaluate(() => (window as never as { __pwned?: number }).__pwned), undefined);
 });
 test('work survives a reload, and Reset and Delete can be undone', async (c) => {
@@ -148,7 +160,61 @@ test('blocked storage shows a warning and the work goes on', async (c) => { awai
   { init: () => { Storage.prototype.setItem = () => { throw new Error('blocked'); }; } });
 test('tabs work with the arrow keys and every control has a name', async (c) => {
   const { page } = c; await openRequest(c, CLASH); await page.focus('#tab-review'); await page.keyboard.press('ArrowRight'); assert.equal(await page.locator('#tab-brief').getAttribute('aria-selected'), 'true');
-  for (const t of ['review', 'brief', 'ask', 'update', 'start']) { await tab(page, t); const bare = await page.evaluate(() => [...document.querySelectorAll('button, input, select, textarea, a')].filter((e) => { const x = e as HTMLInputElement; return !(x.textContent?.trim() || x.getAttribute('aria-label') || x.labels?.length); }).map((e) => e.outerHTML.slice(0, 90))); assert.deepEqual(bare, []); }
+  for (const t of TABS) { await tab(page, t); const bare = await page.evaluate(() => [...document.querySelectorAll('button, input, select, textarea, a')].filter((e) => { const x = e as HTMLInputElement; return !(x.textContent?.trim() || x.getAttribute('aria-label') || x.labels?.length); }).map((e) => e.outerHTML.slice(0, 90))); assert.deepEqual(bare, []); }
+});
+
+/* Round 2 features */
+const HINDI = /[\u0900-\u097F]/;
+test('Hindi: switches at once, keeps the client’s words, survives a reload and switches back', async (c) => {
+  const { page } = c; await openRequest(c, CLASH); const quotes = await page.locator('.req q').allInnerTexts(), points = await page.locator('.reqs > li').count();
+  await page.locator('.tool.lang').click(); await page.waitForFunction(() => document.documentElement.lang === 'hi'); assert.match(await page.locator('main h1').first().innerText(), HINDI);
+  assert.deepEqual(await page.locator('.req q').allInnerTexts(), quotes); assert.equal(await page.locator('.reqs > li').count(), points); assert.equal(await page.locator('.paper').innerText(), CLASH);
+  for (const t of TABS) { await tab(page, t); assert.match(await page.locator('#panel h2').first().innerText(), HINDI, t); await noOverflow(page, `Hindi ${t}`); }
+  await page.reload(); await page.locator('.summary').waitFor(); assert.match(await page.locator('main h1').first().innerText(), HINDI);
+  for (const p of ['replay', 'crack', 'scorecard', 'home']) { await page.goto(`${c.url}#${p}`); await page.waitForFunction(() => /[\u0900-\u097F]/.test(document.querySelector('main h1')?.textContent ?? '')); await noOverflow(page, `Hindi ${p}`); }
+  await page.locator('.tool.lang').click(); await page.waitForFunction(() => document.documentElement.lang === 'en'); assert.doesNotMatch(await page.locator('main h1').innerText(), HINDI);
+});
+test('the client message can be Hindi while the app stays English, with the same numbers', async (c) => {
+  const { page } = c; await openRequest(c, VAGUE); await tab(page, 'ask'); const copy = page.getByRole('button', { name: /^Copy message/ }), marks = (m: string) => m.match(/^\s*(?:\d+\.|[A-G]\))/gm);
+  await copy.click(); const en = await clipboard(page); await page.selectOption('#msg-lang', 'hi'); await page.locator('.send a[href*="%E0%A4"]').first().waitFor(); await copy.click(); const hi = await clipboard(page);
+  assert.match(hi, HINDI); assert.doesNotMatch(en, HINDI); assert.deepEqual(marks(hi), marks(en)); assert.doesNotMatch(await page.locator('main h1').first().innerText(), HINDI);
+  for (const start of ['https://wa.me/?text=', 'mailto:?subject=']) assert.equal(await page.locator(`.send a[href^="${start}"]`).count(), 1);
+});
+test('Shortest Path: following the listed questions opens the gate', async (c) => {
+  const { page } = c; await openRequest(c, VAGUE); await tab(page, 'ask'); assert.ok(await page.locator('.path .end').isVisible()); assert.ok((await page.locator('.path > li').count()) >= 3);
+});
+test('client answer link: the client picks, copies, and the reply is read back', async (c) => {
+  const { page } = c; await openRequest(c, VAGUE); await tab(page, 'ask'); await page.getByRole('button', { name: 'Make a client answer link' }).click(); const link = await page.locator('#answer-link').inputValue(); assert.match(link, /#answer=/);
+  await page.goto(link); await page.locator('.answer fieldset').first().waitFor(); assert.equal(await page.locator('#site-nav').count(), 0); await noOverflow(page, 'answer page');
+  await page.locator('.answer fieldset').first().locator('input[type=radio]').first().check(); await page.locator('.answer fieldset').nth(1).locator('.own input').fill('my own words'); const reply = await page.locator('.yours pre').innerText(); assert.match(reply, /^\d+A\n\d+: my own words$/);
+  await page.getByRole('button', { name: 'Copy my reply' }).click(); assert.equal(await clipboard(page), reply);
+  await page.goto(`${c.url}#workspace`); await page.locator('.summary').waitFor(); await tab(page, 'update'); await page.fill('#reply', reply); await page.getByRole('button', { name: 'Read reply' }).click(); assert.ok((await page.locator('.changes > li').count()) >= 1);
+  await page.goto(`${c.url}#answer=broken`); await page.getByText('This link is incomplete').waitFor();
+});
+test('Client Review Sheet: the saved file works on its own', async (c) => {
+  const { page } = c; await openRequest(c, EVIL); await tab(page, 'ask'); const { name, body } = await saved(page, () => page.getByRole('button', { name: 'Download Client Review Sheet' }).click()); assert.equal(name, 'client-review-sheet.html');
+  const sheet = await c.context.newPage(); await sheet.setContent(body); await sheet.locator('fieldset').first().locator('input[type=radio]').first().check(); assert.match(await sheet.locator('#out').inputValue(), /^\d+A$/);
+  await sheet.locator('fieldset').first().locator('input[type=text]').fill('something else'); assert.match(await sheet.locator('#out').inputValue(), /^\d+: something else$/); assert.equal(await sheet.locator('img').count(), 0); assert.equal(await sheet.evaluate(() => (window as never as { __pwned?: number }).__pwned), undefined);
+});
+test('Scope Creep Meter adds the user’s numbers and writes a change note', async (c) => {
+  const { page } = c; await openRequest(c, 'We need a website with a contact form.'); await reply(page, 'We also want a photo gallery.'); await page.getByRole('button', { name: /^Approve/ }).first().click();
+  await page.locator('.creep input').first().fill('4'); await page.locator('#rate').fill('500'); assert.match(await page.locator('.total').innerText(), /₹2,000/);
+  await page.getByRole('button', { name: 'Copy change note' }).click(); const note = await clipboard(page); assert.match(note, /photo gallery/i); assert.match(note, /4 hours/); assert.match(note, /₹2,000/);
+  await page.waitForTimeout(100); await page.reload(); await tab(page, 'update'); assert.equal(await page.locator('#rate').inputValue(), '500');
+});
+test('Version Compare shows what an edit changed', async (c) => {
+  const { page } = c; await openRequest(c, VAGUE); await tab(page, 'compare'); assert.match(await page.locator('#panel').innerText(), /Nothing is different/);
+  await page.getByRole('button', { name: 'Edit' }).click(); await page.fill('#edit-request', `${VAGUE} We need a blog.`); await page.getByRole('button', { name: 'Analyse again' }).click(); await tab(page, 'compare'); await page.selectOption('#compare-with', 'previous'); assert.match(await page.locator('.diffs .d-added').first().innerText(), /Blog/);
+});
+test('Agreement Sheet is the only thing on the printed page', async (c) => {
+  const { page } = c; await openRequest(c, CLASH); await tab(page, 'brief'); await page.evaluate(() => { window.print = () => { (window as never as { __printed: string }).__printed = document.querySelector('.paper-sheet')?.textContent ?? ''; }; });
+  await page.getByRole('button', { name: 'Print or save as PDF' }).click(); await page.waitForFunction(() => (window as never as { __printed?: string }).__printed); assert.match(await page.evaluate(() => (window as never as { __printed: string }).__printed), /Online store/);
+});
+test('Fault Finder reads exact positions, copies a citation and can be switched off', async (c) => {
+  const { page } = c; await openRequest(c, CLASH); await page.locator('.tool.find').click(); const mark = page.locator('.paper mark[data-ref]').first(); await mark.hover(); const words = await mark.innerText();
+  await page.waitForFunction(() => /characters \d+ to \d+/.test(document.querySelector('.finder pre')?.textContent ?? '')); const [, from, to] = /characters (\d+) to (\d+)/.exec((await page.locator('.finder pre').textContent())!)!; assert.ok(CLASH.slice(+from, +to).includes(words));
+  await page.keyboard.press('c'); await page.waitForFunction(() => document.querySelector('.finder pre')?.textContent === 'Copied'); assert.ok((await clipboard(page)).startsWith(`“${CLASH.slice(+from, +to)}”`));
+  await page.locator('.tool.find').click(); assert.equal(await page.locator('.finder').count(), 0); await page.reload(); await page.locator('.summary').waitFor(); assert.equal(await page.locator('.finder').count(), 0);
 });
 
 /* Other pages */
@@ -169,7 +235,7 @@ test('Scorecard: totals match the rows, failures stay visible, run again works',
   const shown = await page.locator('summary').count(); await page.getByLabel('Only show failures').check(); const failing = await page.locator('summary').count(); assert.ok(failing < shown); assert.equal(failing > 0, +m[1] < +m[2]);
 });
 test('home: menu links, story dots and the 3D setting', async ({ page, url }) => {
-  await page.goto(url); assert.equal(await page.locator('.dots button').count(), 6); await page.locator('.dots button').nth(5).click(); await page.waitForFunction(() => document.querySelectorAll('.dots button')[5].getAttribute('aria-current') === 'step', null, { timeout: 6000 });
+  await page.goto(url); assert.equal(await page.locator('.dots button').count(), 7); await page.locator('.dots button').nth(6).click(); await page.waitForFunction(() => document.querySelectorAll('.dots button')[6].getAttribute('aria-current') === 'step', null, { timeout: 6000 });
   await page.locator('footer select').selectOption('auto'); await page.locator('footer select').selectOption('off'); assert.equal(await page.locator('.sky canvas').count(), 0); await page.reload(); assert.equal(await page.locator('footer select').inputValue(), 'off');
   for (const [name, hash] of [['Replay the Drift', 'replay'], ['Try to Crack It', 'crack'], ['Scorecard', 'scorecard'], ['Start checking', 'workspace']]) { await page.locator('#site-nav').getByRole('link', { name }).click(); await page.locator('main h1').waitFor(); assert.equal(new URL(page.url()).hash, `#${hash}`); }
   await page.goBack(); assert.equal(new URL(page.url()).hash, '#scorecard');
@@ -185,19 +251,21 @@ test('no WebGL still gives a full home page', async ({ page, url }) => { await p
   { motion: 'auto', init: () => { HTMLCanvasElement.prototype.getContext = (() => null) as never; } });
 for (const [w, h] of [[360, 740], [768, 1024], [1024, 768]]) test(`no sideways scroll at ${w}px, and the menu works`, async (c) => {
   const { page, url } = c; await page.goto(url); await noOverflow(page, 'home'); for (const p of ['replay', 'crack', 'scorecard']) { await page.goto(`${url}#${p}`); await page.locator('main h1').waitFor(); await noOverflow(page, p); }
-  await openRequest(c, `${CLASH} ${'https://example.com/' + 'a'.repeat(180)}`); for (const t of ['review', 'brief', 'ask', 'update', 'start']) { await tab(page, t); await noOverflow(page, t); }
+  await openRequest(c, `${CLASH} ${'https://example.com/' + 'a'.repeat(180)}`); for (const t of TABS) { await tab(page, t); await noOverflow(page, t); }
   const menu = page.locator('.menu-btn'); if (await menu.isVisible()) { await menu.click(); await page.locator('#site-nav').getByRole('link', { name: 'Scorecard' }).click(); await page.waitForURL(/#scorecard/); await page.locator('.menu-btn[aria-expanded=false]').waitFor(); }
 }, { width: w, height: h });
 
 async function main() {
-  if (!chrome) { console.error('Chrome was not found. Install Google Chrome, or set CHROME_PATH.'); process.exit(2); }
+  if (!chrome && !remote) { console.error('Chrome was not found. Install Google Chrome, or set CHROME_PATH.'); process.exit(2); }
   if (!existsSync('dist/index.html')) { console.error('Run "npm run build" first.'); process.exit(2); }
   const server = await preview({ preview: { port: 4319, strictPort: false }, logLevel: 'error' });
   const url = server.resolvedUrls!.local[0];
-  const browser = await chromium.launch({ executablePath: chrome, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const browser = remote ? await chromium.connectOverCDP(remote) : await chromium.launch({ executablePath: chrome, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const list = tests.filter((t) => !only || t.name.toLowerCase().includes(only.toLowerCase())), failed: string[] = [], began = Date.now();
   const one = async (t: (typeof tests)[number]) => {
     const context = await browser.newContext({ viewport: { width: t.options.width ?? 1280, height: t.options.height ?? 800 }, reducedMotion: 'no-preference', permissions: ['clipboard-read', 'clipboard-write'] });
+    /* Leave the clipboard of the person using that Chrome alone. */
+    if (remote) await context.addInitScript(() => { let held = ''; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (s: string) => { held = s; }, readText: async () => held } }); });
     const page = await context.newPage(), noise: string[] = []; page.setDefaultTimeout(8000);
     page.on('pageerror', (e) => noise.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') noise.push(m.text()); });
     await page.addInitScript((m) => { if (!localStorage.getItem('faultline:v2:motion')) try { localStorage.setItem('faultline:v2:motion', m); } catch { /* blocked on purpose */ } }, t.options.motion ?? 'off');

@@ -45,7 +45,7 @@ export function Brief({ session, a, change }: PanelProps) {
         <div className="owes">{(['Client', 'Builder', 'Unassigned'] as const).map((o) => <section key={o} className={`o-${o.toLowerCase()}`}><h3>{t(o)}</h3><ul>{a.owners[o].map((x) => <li key={x.id}>{t(x.text)}{x.quote && <q>{x.quote}</q>}</li>)}{!a.owners[o].length && <li className="none">{t(o === 'Unassigned' ? 'Everything has an owner.' : 'Nothing agreed yet.')}</li>}</ul></section>)}</div>
       </Section>
       <Section title={t('Agreement Sheet')} note={t('One page with what is agreed, what is left out and what is still open, with space for two signatures.')} actions={<button type="button" className="btn small" onClick={() => window.print()}>{t('Print or save as PDF')}</button>}>
-        <p className="hint">{t('It is a shared record, not legal advice.')}{a.gate.ready ? '' : ` ${t('Some points are still open, and the sheet says so.')}`}</p>
+        <p className="hint">{t('This is a summary of what was said, not a legal contract.')}{a.gate.ready ? '' : ` ${t('Some points are still open, and the sheet says so.')}`}</p>
       </Section>
       {createPortal(<Agreement session={session} a={a} />, document.body)}
     </>
@@ -60,6 +60,7 @@ function Agreement({ session, a }: Pick<PanelProps, 'session' | 'a'>) {
       {doc.sections.map((s) => <section key={s.title}><h2>{s.title}</h2><ul>{s.lines.map((l, i) => <li key={i}>{l}</li>)}</ul></section>)}
       {tests.length > 0 && <section><h2>{t('Acceptance checklist')}</h2><ul>{tests.flatMap((g) => g.tests.map((x) => <li key={x.id}>☐ {t(g.title)}: {text(x)}</li>))}</ul></section>}
       {a.questions.length > 0 && <section><h2>{t('Still open')}</h2><ul>{a.questions.map((q) => <li key={q.key}>{q.number}. {t(q[session.tone])}</li>)}</ul></section>}
+      <p>{t('This is a summary of what was said, not a legal contract.')}</p>
       <div className="sign">{['Client', 'Builder'].map((x) => <p key={x}><span>{t(x)}</span><span>{t('Date')}</span></p>)}</div></article>
   );
 }
