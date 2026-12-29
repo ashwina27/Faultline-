@@ -21,6 +21,7 @@ npm run dev        # http://localhost:5173
 | `npm run preview` | Serves the build at http://localhost:4173 |
 | `npm test` | Engine, feature, model and translation tests |
 | `npm run test:e2e` | Browser tests on the build. Run `npm run build` first. Needs Google Chrome, or set `CHROME_PATH`, or `CDP_URL` for a Chrome that is already running |
+| `npm run icons` | Draws the 3D feature icons again from `scripts/icons/draw.ts`. Needs Google Chrome |
 | `npm run train` | Trains the three small models again from `data/requirements.txt` |
 
 ## Put it online
@@ -54,7 +55,6 @@ npm run dev        # http://localhost:5173
 | Try to Crack It: two versions of a request, compared live | Its own page |
 | Scorecard: built-in checks run live, failures included | Its own page |
 | English and Hindi | Button at the top of every page |
-| Fault Finder: a pointer that reads line and character positions. Press C on a quote to copy it with its position | Button at the top, with a mouse |
 
 ## How it decides
 

@@ -6,7 +6,7 @@ src/state    Saves sessions in localStorage and checks them on load.
 src/ui       React pages and panels.
 src/i18n     Hindi text and the translator. English is the source.
 src/scene    three.js film for the home page, loaded after the words.
-scripts      Model training.
+scripts      Model training, and the 3D feature icons.
 data         Training sentences.
 tests        Engine, features, models, translation (*.test.ts) and browser (e2e.ts).
 ```
@@ -44,7 +44,6 @@ tests        Engine, features, models, translation (*.test.ts) and browser (e2e.
 - **Client Review Sheet** (`sheet.ts`) is one HTML file with the same questions. Its security policy blocks all network access.
 - **Scope Creep Meter** (`creep.ts`) lists approved and waiting changes that came after the first message. It multiplies the hours and the rate a person typed. It never estimates.
 - **Version Compare** (`compare.ts`) matches points by the decision they speak to, and lists what was added, removed or changed.
-- **Fault Finder** (`Finder.tsx`) uses the same character offsets as the quotes, so the range it copies is the range the engine stored.
 
 ## Languages
 
