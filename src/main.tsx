@@ -4,5 +4,8 @@ import '@fontsource-variable/archivo/standard.css';
 import '@fontsource-variable/martian-mono';
 import './ui/styles.css';
 import { App } from './ui/App';
+import { savedLang, setLang } from './i18n';
 
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
+const start = () => createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
+/* A saved Hindi setting loads before the first paint. If it cannot load, the page starts in English. */
+void (savedLang() === 'hi' ? setLang('hi').catch(() => {}) : Promise.resolve()).then(start);

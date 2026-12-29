@@ -82,7 +82,7 @@ export function createFilm(canvas: HTMLCanvasElement, tier: Tier, onSlow: () => 
   };
 
   const pose = (p: number, time: number) => {
-    const tall = W / H < 0.8, i = Math.min(SHOTS.length - 2, Math.floor(p)), f = Math.min(1, Math.max(0, p - i));
+    const tall = W / H < 0.8, i = Math.min(SHOTS.length - 2, Math.max(0, Math.floor(p))), f = Math.min(1, Math.max(0, p - i));
     const hold = ease(Math.min(1, Math.max(0, (f - 0.18) / 0.64))); // rest on each shot, travel between them
     spline((s) => (tall && s.tall ? s.tall.cam : s.cam), i, hold, cam); spline((s) => (tall && s.tall ? s.tall.look : s.look), i, hold, look);
     const A = SHOTS[i], B = SHOTS[i + 1], mix = (x: number, y: number) => x + (y - x) * hold;
@@ -112,7 +112,8 @@ export function createFilm(canvas: HTMLCanvasElement, tier: Tier, onSlow: () => 
 
   const frame = (t: number) => {
     raf = requestAnimationFrame(frame);
-    const dt = Math.min(0.1, (t - last) / 1000 || 0.016); last = t;
+    const dt = Math.max(0, Math.min(0.1, (t - last) / 1000 || 0.016)); // a first frame can be stamped before `last`
+    last = t;
     if (still) { if (!dirty && Math.abs(target - now) < 0.001) return; now = target; dirty = false; pose(now, 0); draw(); return; }
     clock += dt; now += (target - now) * (1 - Math.exp(-dt * 5)); mouse.x += (mouse.tx - mouse.x) * 0.05; mouse.y += (mouse.ty - mouse.y) * 0.05;
     pose(now, clock); draw();

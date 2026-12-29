@@ -54,10 +54,10 @@ export function buildQuestions(items: Item[], decisions: Record<string, Status>,
   return out.map(({ rank: _, ...q }) => ({ ...q, number: numbering[q.key] ?? next++ }));
 }
 
-export function messageText(questions: Question[], tone: 'friendly' | 'formal'): string {
+export function messageText(questions: Question[], tone: 'friendly' | 'formal', tr: (s: string) => string = (s) => s): string {
   const open = tone === 'friendly' ? 'Hi! Before we start, a few quick questions so we build the right thing:' : 'Hello. Please confirm the following points before work begins:';
   const close = tone === 'friendly'
     ? 'You can reply with the number and letter, like “1B, 2: 15 January”. For anything else, write the number and your own answer. Thank you!'
     : 'Please reply with the number and letter, for example “1B, 2: 15 January”. For any other answer, write the number followed by your text. Thank you.';
-  return [open, '', ...questions.flatMap((q) => [`${q.number}. ${q[tone]}`, ...q.options.map((o) => `   ${o.letter}) ${o.text}`), '   Other: write your own answer', '']), close].join('\n');
+  return [tr(open), '', ...questions.flatMap((q) => [`${q.number}. ${tr(q[tone])}`, ...q.options.map((o) => `   ${o.letter}) ${tr(o.text)}`), `   ${tr('Other: write your own answer')}`, '']), tr(close)].join('\n');
 }

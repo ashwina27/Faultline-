@@ -1,12 +1,17 @@
-# Starter dataset for category classification.
-# Written by an AI assistant for this project. It is synthetic: these are not real client requests.
-# Each block is one request. S Scope, F Functionality, T Timeline, C Content, D Design, B Budget, R Responsibility.
+# Labelled sentences for the three model tasks.
+# Written and labelled by an AI assistant for this project. It is synthetic: these are not real client requests.
+# Each block is one request. Every fourth block is held out for testing.
+#
+# S Scope, F Functionality, T Timeline, C Content, D Design, B Budget, R Responsibility.
+# N Not a requirement: greetings, thanks and background that asks for nothing.
+# ~ after the letter: the wording is vague. Two people could read it differently in a way that changes the work,
+#   for example a style word nobody defined, a time without a date or an amount without a number.
 
 S We need a website with five pages for our dental clinic
 F Patients should be able to request an appointment slot
 C We have photographs of the clinic rooms
 T It has to be live before 12 August
-D Keep the look calm with soft blue tones
+D~ Keep the look calm with soft blue tones
 B We can spend up to 60000 rupees
 R Our receptionist will send you the opening hours
 
@@ -37,7 +42,7 @@ F It must connect to our stock system every night
 F Staff need a private area to change prices
 C Around forty product descriptions need rewriting
 B Tell us what this would cost before you begin
-T We are not in a rush but the end of the quarter would be ideal
+T~ We are not in a rush but the end of the quarter would be ideal
 R Your team should move the old articles across
 
 S A twelve page brochure for the housing project
@@ -58,10 +63,10 @@ B We hope to keep it under 1200 pounds
 
 S Three short videos for our charity
 C Interviews with two volunteers should be included
-D The mood should be hopeful and not sad
+D~ The mood should be hopeful and not sad
 T The gala is on 20 September and we show them there
 R We arrange permission from everyone on camera
-B It is a donation funded project so money is tight
+B~ It is a donation funded project so money is tight
 
 S Build a small portal where tenants report problems
 F Each report gets a number and a status
@@ -72,17 +77,17 @@ B The board approved 5000 euros for the first year
 
 S One poster for the school play
 C Title, date, hall and ticket price must appear
-D Think old cinema with bold lettering
+D~ Think old cinema with bold lettering
 T We hang them up on Monday 4 March
 R The drama teacher proofreads it
 B We only have 50 dollars for this
 
 S I run a travel blog and need it redesigned
-D More white space and bigger headings
+D~ More white space and bigger headings
 F Readers should find articles by country
 F Comments need approval before they appear
 C All 80 posts must stay as they are
-T Any time before summer works for me
+T~ Any time before summer works for me
 R I handle the hosting with my current provider
 
 S We need a booking site for our two holiday cottages
@@ -90,13 +95,13 @@ F Guests see which nights are free
 F The calendar has to match the one on the rental portal
 C Descriptions exist in English and German
 D Show the sea and the garden as large as possible
-T The season starts in April so before that
+T~ The season starts in April so before that
 B Commission based pricing would suit us best
 R My wife answers guest questions
 
 S A pitch deck of ten slides for investors
 C The numbers come from our finance sheet
-D Clean slides with one message each
+D~ Clean slides with one message each
 T The meeting is on Thursday 18 January
 R I write the story and you polish it
 B Can you do it for a flat fee of 300 dollars
@@ -113,7 +118,7 @@ B The purchase order is capped at 15000
 S An app that helps parents share school runs
 F Parents see who is driving on which day
 F It should warn everyone when a run is cancelled
-D Friendly rounded shapes that children recognise
+D~ Friendly rounded shapes that children recognise
 T We want to test it when school starts again
 R A parent committee gives the green light
 B There is a small grant of 2000 pounds
@@ -167,7 +172,7 @@ R The marketing intern enters the events
 B This should fit in the remaining hours of our contract
 
 S I would like a portfolio site for my sculptures
-D The page should stay out of the way of the pictures
+D~ The page should stay out of the way of the pictures
 C I have sixty photographs and a short text for each
 F A visitor can zoom into every picture
 T My exhibition opens on 2 December
@@ -178,7 +183,7 @@ S A donation page for the animal shelter
 F Donors choose a one time or a monthly gift
 F The donor gets a tax letter by email
 C Stories about three rescued dogs
-D Cheerful but not childish
+D~ Cheerful but not childish
 T The campaign begins on World Animal Day
 R Our treasurer checks the bank connection
 B We can not spend more than 400 euros
@@ -219,7 +224,7 @@ S An online course with eight lessons
 F Learners continue where they stopped
 F A short quiz closes each lesson
 C Lesson scripts are written and the slides are not
-D Quiet colours that do not distract from reading
+D~ Quiet colours that do not distract from reading
 T The first group starts on 15 September
 R The professor records her own voice
 B The faculty pays 3500 euros on delivery
@@ -228,8 +233,8 @@ S A price calculator for our moving company
 F The customer enters rooms and distance and sees an estimate
 F The estimate is sent to our office
 C We have the price table for every distance
-D It should sit inside our existing page without standing out
-T We need it before the end of month rush
+D~ It should sit inside our existing page without standing out
+T~ We need it before the end of month rush
 R I will test it with ten old jobs
 B Up to 1000 dollars including changes
 
@@ -245,7 +250,7 @@ F Someone excludes nuts once and never sees them again
 F Shopping lists are shared inside a family
 C Two hundred recipes from our cookbook
 D Large type for use in the kitchen
-T We plan a release in the autumn
+T~ We plan a release in the autumn
 R A dietitian approves each recipe
 B Investors released 20000 dollars for the first version
 
@@ -259,7 +264,7 @@ B Same fee as last year
 S A simple page that says we are closed for renovation
 C It names the date we open again
 D White background and our emblem
-T Tonight if you can
+T~ Tonight if you can
 R Please switch it on and off for us
 B Just add it to the monthly invoice
 
@@ -282,7 +287,7 @@ R The farmers union removes fake adverts
 B The union has 4500 euros
 
 S Business stationery for a law firm
-D Serious and restrained with plenty of margin
+D~ Serious and restrained with plenty of margin
 C Four partners with title and direct line
 T The office moves on 1 October
 R The senior partner has the last word
@@ -307,7 +312,7 @@ B The offer should list hosting separately
 
 S Social media graphics for one month
 C Twelve posts about our new menu
-D Keep the photos bright and natural
+D~ Keep the photos bright and natural
 T The first post is on 1 July
 R I approve them every Sunday evening
 B 25 dollars per post
@@ -316,7 +321,937 @@ S We run a language school and need an online test
 F The test finds the right level in ten minutes
 F Results are stored for the teacher
 C Audio clips are recorded and ready
-D Suitable for adults and not only teenagers
+D~ Suitable for adults and not only teenagers
 T Enrolment week starts on 5 January
 R Our head teacher sets the pass mark
 B We budgeted 2200 euros
+
+N Hello, a friend gave me your number
+S I want a website for my tailoring shop, four pages
+C Pictures of finished dresses are on my phone
+F Customers should be able to book a fitting
+T~ I need it as early as possible
+D~ Something classy
+B My budget is 25000 rupees
+
+S We need an app for our apartment association
+F Residents pay the monthly maintenance through it
+F Security can record visitors at the gate
+T Please finish before 1 April
+R The association secretary uploads the member list
+B~ Keep the cost reasonable
+N Thanks in advance
+
+N Hi, hope you had a good weekend
+S Can you make a menu card for our cafe
+D~ Make it look premium
+C Prices and dish names are in the attached sheet
+T We print on 14 June
+R My brother will check the spelling
+
+S Our school wants a new website
+F Parents download circulars and the exam timetable
+F There should be an admission enquiry form
+C~ We will have some photos for you
+D School colours are maroon and white
+T~ It would be nice to have it before the new term
+R The office clerk will post the circulars
+N Our school was started in 1984
+
+S I need a one page resume site
+D~ Simple and clean please
+C My CV is attached as a PDF
+T Interview is on 22 August so before that
+B I am a student and can pay 3000 rupees
+N Let me know if you have questions
+
+S Online store for handmade soap
+F People pay with UPI
+F~ Add the usual shop features
+C I have photos of eleven soaps
+D Pastel colours with a white background
+T Launch on 5 November
+R I pack the orders myself
+N I started this from my kitchen last year
+
+S We require a mobile app for field technicians
+F The app has to work without a network connection
+F Technicians attach a photo to each finished job
+T Pilot begins on 3 February
+R Our operations manager signs off each release
+B Approved budget is 450000 rupees
+D~ It must be user friendly
+
+N Good morning sir
+S Please design a flyer for a blood donation camp
+C Include the date, the venue and a phone number
+T The camp is on 14 July
+D Red and white with one large drop
+R The hospital will print it
+B~ We do not have much money
+
+S Build a site for our photography studio
+F Clients open a private album with a password
+D~ I want a wow effect on the first screen
+C We select forty photos for the gallery
+T~ Quickly please, we lose bookings every week
+B 800 euros is the most we can do
+R You choose the hosting
+
+S We need a landing page for our new app
+F Visitors join a waiting list with their email
+C The headline and three benefits are written
+D~ It should feel modern
+T Our launch is on 9 September
+R Marketing sends the screenshots
+N We are a team of six people
+
+S Logo for a pet grooming salon
+D~ Cute but professional
+C The name is Happy Paws
+T Two drafts by Friday 12 May
+B Fixed fee of 120 dollars
+R My partner and I decide together
+
+S A website for our temple festival
+C The programme for all nine days is ready
+F Devotees can register as volunteers
+F~ Maybe a live video, not sure yet
+T It must be online by 20 September
+R The trust office answers questions from visitors
+N The festival is more than a hundred years old
+
+S I want to sell my paintings on the internet
+F Buyers can ask for a different frame
+F A sold painting is marked as sold
+C Every painting has a size and a price
+D~ Elegant and minimal
+T~ Soon would be good
+B~ Not too expensive
+
+S We need a reservation page for our restaurant
+F Guests choose the time and the number of seats
+F The kitchen gets a list every evening
+D Use the photos of the terrace
+T Ready before the holidays, 18 December at the latest
+R Our manager confirms large groups by phone
+N We serve lunch and dinner
+
+S Make an explainer video of ninety seconds
+C The script is approved
+D Flat illustrations in our two brand colours
+T Final file by 27 March
+R We record the voice in our own studio
+B Up to 1800 euros
+
+N Dear team
+S We invite you to rebuild the clinic portal
+F Patients view their test reports online
+F Doctors write a short note for each visit
+C Old reports have to be moved to the new system
+T Phase two starts on 15 October
+R Our data officer approves the privacy text
+B The contract value must stay under 9000 dollars
+
+S I am looking for someone to fix my blog
+F The search box finds nothing at the moment
+F~ It should be faster
+T This week if you have time
+B I pay 30 dollars an hour
+R I will give you the password
+N I write about gardening
+
+S Need three social media templates
+D~ Trendy but not too loud
+C Text changes every week
+T First template by Monday 8 April
+R Our intern fills them in
+B 60 dollars for all three
+
+S A site to collect feedback from bus passengers
+F Passengers scan a code and rate the trip
+F Bad ratings are forwarded to the depot
+C Questions are the same on every route
+T Test on two routes from 1 August
+R The transport office reads the answers
+D Large buttons for older people
+
+S We want a web page for our cricket club
+F Match scores are entered after every game
+C Player photos are taken next Sunday
+D~ Something energetic
+T~ Sometime in summer
+R The captain writes the match reports
+N We won the local cup twice
+
+S Prepare a wedding website for us
+F Guests confirm whether they are coming
+F Guests pick a meal
+C The story of how we met is written
+D Ivory with green leaves
+T Invitations go out on 10 January
+R My cousin reads the guest list
+B We set aside 200 pounds
+
+S An app for our delivery boys
+F It shows the next address and a call button
+F~ Some kind of report at the end of the day
+T~ We are already late with this
+B~ Please give your best price
+R The shop owner adds the orders
+N Business is growing fast
+
+S We need a printed calendar for next year
+C Twelve photos of our village
+D One month on each page with space for notes
+T The printer closes on 23 December
+R The village council chooses the photos
+B Printing costs are not part of your quote
+
+S The website should be in Tamil and English
+F A visitor changes the language with one click
+C English text is final, Tamil text is not
+R Our teacher translates everything
+T Both languages by 30 November
+D~ Nice fonts for both
+
+S I need an online portfolio for my architecture work
+C There are fifteen projects with plans and photos
+D~ Lots of character, nothing boring
+F Each project opens on its own page
+T My application is due on 1 February
+B I can spend 400 dollars
+N I graduated last summer
+
+S Please create an e-book of sixty pages
+C The chapters are in a shared folder
+D Wide margins and a serif typeface
+T Publication date is 17 May
+R The author reads the proof twice
+B 5 dollars per page
+
+S We want a hotel website with rooms and prices
+F Guests check which rooms are free
+F Payment is taken when the guest arrives
+C Room descriptions need to be written
+D~ Luxury feeling
+T Before the tourist season begins on 1 December
+R You take the photos during a visit
+
+S Our NGO needs a donation form
+F Donors receive a receipt by email
+F A donor can choose a village to support
+C Pictures of the villages come from our field staff
+T~ The sooner the better
+B We received a grant of 100000 rupees for this
+R The accountant checks the payments
+
+S A leave tracker for our office
+F Employees apply for leave from their phone
+F The manager approves or rejects with one tap
+D Same look as our payroll screen
+T Start using it on 1 July
+R The HR team enters the holiday list
+N We are forty people in two cities
+
+S Design a book cover
+C The title is The Last Monsoon
+D~ Dark and mysterious
+T Cover needed by 6 June
+R The publisher makes the final choice
+B The publisher pays 15000 rupees
+
+N Hey
+S need a site for my gym
+F members should see the class timetable
+F they also want to pay online
+D~ bold and powerful
+C have a few videos of the gym
+T opening on 1 march
+B around 40k rupees
+
+S We are planning a mobile game for children
+F The child collects a star for each solved puzzle
+F Parents set a daily time limit
+D Bright animals drawn by hand
+C Fifty puzzles are designed on paper
+T Beta test on 12 August
+R A child psychologist reviews every level
+B Total funding is 30000 euros
+
+S I want to renew my company website
+C Services and contact details stay the same
+D~ Make it more professional
+F~ Basic stuff only
+T~ No hurry but do not take forever
+B Your last invoice was fine, same amount again
+R I send the new logo tomorrow
+
+S Create an online form for our insurance claims
+F The customer uploads photos of the damage
+F The form saves a draft
+C The legal text comes from our lawyer
+T Live by the end of 31 March
+R Claims staff test it for one week
+N Last year we processed two thousand claims
+
+S A poster series for a film festival, five posters
+D Each poster uses one strong colour
+C Film titles and times are on the list
+T All five by 2 October
+R The festival director approves the drafts
+B 150 euros per poster
+
+S We need help with a farm shop website
+F Customers order vegetables until Thursday evening
+F Orders are collected on Saturday
+C The list of vegetables changes weekly
+D Photos of the fields on the first page
+T~ It should start in spring
+R My daughter updates the list
+N We have been farming since 1950
+
+S I would like a small app to track my medicine
+F It reminds me three times a day
+F My doctor gets a weekly summary
+D Very large letters
+T~ Whenever you can
+B 250 dollars
+R I will test it on my own phone
+
+S A website for our legal office with six pages
+C Texts are ready except for the privacy page
+D~ Trustworthy appearance
+F Clients ask for an appointment
+T Go live on 1 September
+R Our notary checks the legal notice
+B Please send an estimate first
+
+S We are searching for a designer for our food truck
+D~ Funky and fresh
+C The menu has nine items
+T The truck is painted on 11 April
+R The painter needs the files in full size
+B Paint and design together 2000 dollars
+N We sell tacos
+
+S Make a training portal for new staff
+F New staff watch videos and answer questions
+F The trainer sees who has finished
+C Eight videos are recorded
+T First group joins on 16 June
+R The training manager writes the questions
+D~ Keep it simple
+
+S I need a banner for my online shop
+D Sale price in yellow on a black background
+C It says thirty percent off until Sunday
+T Tomorrow by noon
+B 20 dollars
+R I upload it myself
+
+S Our choir wants a page for its concerts
+C Dates and places for five concerts
+F Visitors add a concert to their calendar
+D~ Warm and inviting
+T The first concert is on 3 May
+R The choir leader sends recordings
+N We sing mostly folk songs
+
+S We want an online quiz for our marketing campaign
+F Each player shares the result with friends
+F~ A few fun questions
+D Use the mascot in every question
+T The campaign runs from 1 to 31 October
+R Our agency supplies the prizes
+B Media costs are separate, build cost is 4000 euros
+
+S A car rental website
+F Customers filter cars by seats and gearbox
+F The deposit is paid by card
+C We own twenty two cars
+D~ Easy on the eyes
+T Must open before 15 May
+R We answer calls and you maintain the site
+B Monthly fee instead of one payment
+
+S We need a map of our campus for visitors
+F A visitor taps a building and sees its name
+C Buildings are listed in the attached plan
+D Walking paths in light green
+T Open day is on 25 February
+R The estate office confirms the building names
+B 600 pounds from the events budget
+
+S Redesign the invoice we send to customers
+D Logo top left and total amount in bold
+C Tax number and bank details are required
+T New invoices from 1 January
+R Our accountant approves the layout
+B~ This should be a small job
+
+S A web shop for spare parts
+F Mechanics search by part number
+F Stock is updated every hour
+C We have nine thousand parts in a spreadsheet
+T Dealers get access on 7 July
+R Our warehouse team packs the orders
+D~ Nothing fancy
+B Investment limit is 25000 euros
+
+S We would like a podcast website
+F Listeners play an episode on the page
+F New episodes appear by themselves
+C Show notes for twenty episodes
+D Dark page with our orange logo
+T Season two starts on 19 September
+R The host writes the show notes
+N Our audience is mostly students
+
+S A small site for my bakery
+F~ Ordering would be great if it is easy
+C Cake photos are on our Instagram
+D~ Sweet and cosy
+T My shop turns five on 21 June and I want it then
+B I have 600 euros
+R You can use any photo from the page
+
+S A dashboard to follow our energy use
+F It compares this month with the last month
+F An alarm is sent when use is too high
+C Meter data arrives as a file every night
+T Report to the board on 10 November
+R The building engineer sets the limits
+D Charts must be readable in black and white
+
+S We need a site where neighbours lend tools to each other
+F A member lists a drill and others reserve it
+F Members rate each other after a loan
+D~ Friendly look
+T Neighbourhood day is on 30 May
+R Two volunteers remove bad listings
+B The town gives us 1500 euros
+
+S An information screen for the waiting room
+C Doctor names and room numbers
+F The screen changes every ten seconds
+D High contrast and no small text
+T Installed by 4 March
+R The reception changes the text
+B~ As cheap as possible
+
+S I am writing about a new site for our travel agency
+F Customers send an enquiry for a tour
+F Tours are sorted by price and by length
+C We sell eighteen tours and each has a day plan
+D~ Exciting pictures
+T Brochure and site together on 1 October
+R Our tour guides write the day plans
+N We are based in Kochi
+
+S Please build a page for our crowdfunding project
+C The video is two minutes long
+D~ It has to look really good
+F A counter shows the amount collected so far
+T The campaign opens on 2 June
+R I reply to the comments
+B Only 350 dollars until the campaign succeeds
+
+S We need our product catalogue as an app
+F Sales staff open it without internet
+F A customer signature is saved with the order
+C Prices for three countries
+T Trade show on 13 November
+R Product managers keep the prices correct
+B 18000 dollars including support for one year
+
+S A little website for my mother's cooking class
+C She teaches six dishes
+F People ask for a seat by email
+D~ Homely
+T~ After the summer
+B~ I hope it is not much
+R I look after it when it is done
+
+N Greetings from our office
+S The museum requires an audio guide
+F Visitors type a number and hear the text
+F The guide works in four languages
+C Thirty stops are planned
+T The new wing opens on 8 May
+R Our historian writes the texts
+B Funding covers 12000 euros
+
+S Create packaging for a phone cover
+D Matt black with a small silver logo
+C Barcode and importer address are mandatory
+T Files to the factory by 16 April
+R The factory checks the cut lines
+B 300 dollars for design
+
+S We want visitors to find a doctor on our site
+F Search by speciality and by city
+F Show the next free appointment
+C Data of 200 doctors comes from the ministry
+D~ Calm and reassuring
+T Publish on 6 October
+R The ministry updates the data every month
+N This replaces a phone line
+
+S I need my old site moved to a new host
+C All pages and pictures move without changes
+F Email addresses must keep working
+T The contract with the old host ends on 31 July
+R You talk to the old provider
+B 100 euros for the move
+
+S We need stickers for our laptop fair
+D Round, five centimetres, glossy
+C Logo and web address only
+T The fair is on 26 January
+R We order the printing
+B~ Cheap please
+
+S A volunteer planner for our food bank
+F Volunteers pick a shift
+F The coordinator sees empty shifts in red
+C~ Various documents will follow
+D Works on old phones
+T Use it from 1 December
+R The coordinator adds new volunteers
+N We help three hundred families
+
+S A website for a kindergarten
+F Parents see the lunch plan
+F~ Perhaps a photo gallery later
+C Photos may not show the faces of children
+D Drawings made by the children
+T Open house on 9 March
+R The head of the kindergarten approves every page
+B The parents club pays 900 euros
+
+S We need a corporate presentation in our template
+C Twenty slides about our results
+D Follow the template without changes
+T The board meets on 18 April
+R The finance team delivers the figures
+B~ Within the usual range
+N The old one was made by another agency
+
+S A site for a music teacher
+F Students book a lesson and cancel it
+F A reminder goes out one day before
+C~ I will write something about myself
+D~ Nothing too serious
+T Lessons start again on 1 September
+B 350 dollars
+R I collect the payments myself
+
+S An online magazine about cycling
+F Readers subscribe and pay once a year
+F Articles are free after three months
+C Ten articles for the first issue
+D~ Fresh and airy
+T First issue on 21 March
+R Our editor picks the cover photo
+B We can invest 7000 pounds
+
+S We need to show our flats for rent
+F A visitor sees the flat on a map
+F Rented flats are hidden
+C Every flat has a floor plan
+T~ Urgent
+R The agent takes photos of new flats
+B 50000 rupees is approved
+
+S An online exam for driving students
+F The exam ends after thirty minutes
+F Wrong answers are explained at the end
+C Four hundred questions from the official book
+D Plain screen without distractions
+T The new rules apply from 1 July
+R A driving instructor checks the explanations
+N We have three branches
+
+S I want a personal brand identity
+D~ Strong and feminine
+C Logo, two typefaces and a colour palette
+T I leave my job on 30 June and start after that
+R I make the final choice
+B 500 dollars in two payments
+N I am a career coach
+
+S A web page for the science fair
+C Forty student projects with one photo each
+F Visitors vote for the best project
+F One vote for each phone
+T The fair takes place on 28 February
+R Students write their own summary
+D~ Playful
+
+S We need a queue system for our bank branch
+F The customer takes a number on arrival
+F A voice calls the next number
+D The number fills the whole screen
+C Service names in three languages
+T Pilot in one branch on 5 August
+R Our security team reviews the system
+B Head office approved 14000 dollars
+
+S A redesign of our mobile app
+D~ More intuitive
+F The basket must stay after the app is closed
+C Icons are redrawn in one style
+T Next store release is on 20 October
+R Our product owner accepts each screen
+B Forty hours of design at your normal rate
+
+S We need a web form for complaints
+F The citizen gets a reference number
+F Complaints go to the right department
+C Text must be in plain language
+T The law requires it from 1 January
+R The legal department checks the wording
+D Follow the city style guide
+N Last year we had paper forms only
+
+S An online shop for my jewellery
+F Rings are sold in seven sizes
+F Gift wrapping can be added
+C Macro photos of all pieces
+D~ Exclusive but not cold
+T Before Mother's Day on 11 May
+B I have 1200 euros
+R I handle returns
+
+S A stand design for a trade fair, six by three metres
+D Our green wall must be visible from the aisle
+C Three product posters
+T Setup is on 7 October
+R The fair company builds the stand
+B~ Affordable
+
+S We want a church website
+F Members listen to the sermon again
+F Groups announce their meetings
+C The history page exists on paper
+D~ Respectful design
+T Easter is on 5 April and we want it by then
+R The pastor uploads the sermon
+N We are a small community
+
+S A tool that writes our weekly plan
+F It assigns staff to three shifts
+F Staff swap shifts with each other
+C Holidays are imported from the calendar
+T Test run from 14 April
+R The shift leader has the final say
+B Annual licence below 2000 euros
+
+S I need a menu board for my juice shop
+D Fruit drawings and chalk lettering
+C Fourteen juices with prices
+T I open on 2 May
+B~ Low budget
+R The print shop next door prints it
+N It is my first business
+
+S We need a website for a construction company
+C Ten finished projects with photos
+F Suppliers send an offer with a file
+D~ Solid and reliable
+T Tender deadline is 19 June and the site must be up
+R The site engineer supplies project data
+B 1500 dollars plus hosting
+
+S A game night page for our board game cafe
+F People reserve a table and a game
+C We own 250 games
+D Wood texture and warm light
+T~ Fairly soon
+R Our staff update the list of games
+B 700 euros
+
+S We need a yearbook
+C 120 students with name, photo and quote
+D Four students on each page
+T Books are handed out on 24 June
+R Class representatives collect the quotes
+B Parents pay 12 euros per book
+
+S An internal search for our documents
+F Search inside scanned files
+F Results respect the access rights
+C About 60000 files on two servers
+T~ A first version quickly
+R IT gives you a test server
+B The department has 22000 euros
+N People lose hours every week
+
+S A website for our band
+F Fans buy tickets through a link
+C Two albums with lyrics
+D~ Raw and loud
+T The tour begins on 13 September
+R Our drummer runs the site
+B~ We are broke, so be kind
+
+S We need signs for our hiking trail
+C Animal facts for eleven signs
+D Readable from one metre
+T The trail opens on 1 May
+R The forest office mounts the signs
+B The regional fund pays 5000 euros
+
+S Create an onboarding flow for our app
+F New users skip any step
+F Progress is shown with dots
+D~ Delightful
+C Short text for four steps
+T In the release on 30 August
+R Our copywriter edits the text
+N Half of our users leave on day one
+
+S We want a cookbook website for our town
+F Residents add a family recipe
+F An editor approves a recipe before it is visible
+C Thirty recipes from the old printed book
+D Handwritten titles
+T The town turns 700 on 15 August
+R The library staff check the recipes
+B 2500 euros from the anniversary fund
+
+S A reporting page for our investors
+F Investors log in and download reports
+C Four reports each year
+D~ Sophisticated
+T The next report is due on 31 July
+R Our lawyer reviews every report
+B 3500 dollars
+
+S I need business cards today
+C Name, phone and email
+D White card with black text
+T Printing closes at five this afternoon
+B 25 dollars
+R I collect them myself
+N Sorry for the short notice
+
+S We need a site for our language exchange
+F Members find a partner by language
+F Messages are sent inside the site
+C House rules in six languages
+D~ Young and colourful
+T Semester starts on 12 October
+R Student helpers read reported messages
+N It is a student project
+
+S A digital guest book for our wedding hall
+F Guests write a message on a tablet
+F The couple receives a file afterwards
+D Matches the flowers of each wedding
+C A short welcome text for every couple
+T First wedding of the season is on 18 April
+R Our hall manager prepares the tablet
+B 40 euros for each wedding
+
+S We want to publish our price list online
+F Dealers see other prices than private customers
+C Prices change on the first of each month
+D A plain table is enough
+T Next price change is on 1 June
+R Our sales office uploads the list
+B~ Something reasonable
+
+S An animation for our water company
+C It explains how water is cleaned in five steps
+D Blue tones and simple shapes
+T World Water Day is on 22 March
+R Our engineer checks the facts
+B 2800 euros
+F It plays without sound in the lobby
+
+S An alumni network for our college
+F Graduates update their own profile
+F Companies post jobs after approval
+C Names of 4000 graduates
+D~ Contemporary
+T The reunion is on 6 December
+R The alumni office approves new members
+B The college pays 200000 rupees
+
+S We need one page to announce our merger
+C The text is confidential until the day
+D Both logos have the same size
+T It goes public on 3 June at nine
+R Both press offices approve the page
+N Please do not talk to anyone about this
+
+S A simple stock list for my pharmacy
+F It warns me before a medicine expires
+F I scan a box to add it
+C Two thousand medicines
+T~ As soon as you are free
+R My assistant counts the stock
+B 15000 rupees
+D~ Not complicated
+
+S We plan a website for a film production
+F Directors watch our showreel
+C Six trailers and a team page
+D~ Cinematic
+T Festival starts on 14 May
+R The producer clears the music rights
+B 4000 euros
+N Two of our films won awards
+
+S An SMS service for our farmers
+F Farmers get the weather and market prices
+F A farmer stops the service with one reply
+C Prices come from the market board
+T Sowing starts on 15 June
+R The agriculture office signs the contract
+B 1 rupee for each message at most
+
+N Good evening, I hope this message finds you well
+N My cousin recommended your work to us
+S We need a website for our driving school
+F Learners choose a slot with an instructor
+T Before the exam season on 10 March
+N Our cars are blue, you may have seen them in town
+N Kind regards
+
+N It was lovely to meet you at the market
+S I would like a price tag design for my candles
+D~ Natural and earthy
+C Scent, weight and burning time
+N I make every candle by hand
+B 80 dollars
+
+N Hi there
+N I am the manager of a small hostel
+N We have had guests from thirty countries
+S We want a page where guests leave reviews
+F Reviews are checked before they are shown
+T~ Hopefully soon
+N Thank you for reading this long mail
+
+N Hello again
+N You helped us with our calendar two years ago
+S This time it is a site for our summer camp
+F Parents pay in three parts
+C The packing list and the daily plan
+R Camp leaders send the photos
+N The children still talk about last year
+
+N Dear designer
+S Please redraw our old map as a poster
+D Keep the original colours
+T Exhibition on 29 August
+N The map was drawn by my grandfather in 1931
+N He would be proud
+B 250 euros
+
+N Hope all is well with you and your family
+S We are thinking about an app for our swimming pool
+F Visitors see how full the pool is
+F Season cards are bought in the app
+N The pool was renovated last winter
+T Opening day is on 1 May
+N Talk to you soon
+
+N I got your address from the business directory
+N We sell garden furniture
+S Our web shop needs a new checkout
+F Customers pay without an account
+R Our bank contact answers technical questions
+N Business was slow this year
+B We agreed on 3000 pounds
+
+N Sorry for writing so late at night
+S I need slides for my thesis defence
+C Results of three experiments
+T The defence is on 11 December
+N I am a little nervous
+N My supervisor is very kind
+D~ Clear and academic
+
+N Happy new year
+S We want an ordering page for our office lunch
+F Colleagues choose a dish before ten in the morning
+F The cook receives one list
+N There are eighty of us on two floors
+N Some of us are vegetarians
+T Trial week begins on 20 January
+
+N This is Meera from the flower shop
+S I want a small website with my bouquets
+C Prices start at 500 rupees
+D~ Romantic
+N The shop is next to the railway station
+N I open at seven every morning
+R My son will talk to you about the details
+
+N Thanks for calling me back yesterday
+S As discussed it is a portal for our suppliers
+F Suppliers confirm delivery dates
+N I enjoyed our conversation
+N We have worked with some suppliers for decades
+R Purchasing invites the suppliers
+T Start on 15 February
+
+N Good to hear you are back from holiday
+S We need a new home page for our bike repair shop
+F People choose a repair and see the price
+C Fourteen repairs with fixed prices
+N We fixed more than a thousand bikes last year
+B~ Make us a fair offer
+N Best wishes from the whole team
+
+N Hello, me again
+N I forgot to tell you about our plans
+S It is a sticker album for a football club
+C 22 players and the coach
+D Club colours are green and black
+N We were promoted last season
+T Albums are sold from 4 August
+
+N I hope you remember our project
+N The weather here is terrible
+S We still need the booking page for the boat trips
+F A trip is cancelled automatically when nobody books
+R The captain decides about the weather
+N We have two boats and one very old dog
+T First trip is on 18 April
+
+N Greetings from the mountains
+S A web page for our ski rental
+F Guests reserve skis by height and shoe size
+C Photos were taken last season
+N It has been snowing for three days
+N Please say hello to your colleague
+B 1100 euros
+
+N Please excuse my English
+S We want a leaflet for our new clinic
+C Opening hours, doctors and a small map
+D Same blue as our door sign
+N I moved here four years ago
+N The people are friendly
+T The clinic opens on 2 November
+
+N It has been a busy month
+S We need a form where members report broken lamps
+F The member marks the place on a map
+N Our streets are dark in winter
+N We are all volunteers
+R The electrician closes a report when it is repaired
+T Before 1 October
+
+N Thank you for your quick answer
+N I talked to my business partner about it
+S We would like the online catalogue and the printed one
+D Both use the same photos
+T Printing begins on 6 February
+N We are both looking forward to it
+B 5200 dollars for the two together

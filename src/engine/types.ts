@@ -165,6 +165,10 @@ export interface Session {
   done: { checked: Record<string, boolean>; edits: Record<string, string>; removed: string[]; added: { id: string; group: string; text: string }[] };
   tone: 'friendly' | 'formal';
   gate: GateConfig;
+  /** The request text before the last edit, kept for Version Compare. */
+  previous?: string;
+  /** Hours and rate typed by the user for the Scope Creep Meter. */
+  meter?: { rate: number; currency: string; hours: Record<string, number> };
 }
 
 export interface CategoryScore {

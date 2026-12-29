@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Session } from '../engine/types';
 import { defaultGate } from '../engine/readiness';
 import { MAX_LENGTH } from '../engine/analyse';
+import { CURRENCIES } from '../engine/creep';
 
 const LIST = 'faultline:v2:analyses', CURRENT = 'faultline:v2:current', LIMIT = 30;
 const obj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -15,7 +16,8 @@ const item = (i: unknown) => obj(i) && isStr(i.id) && isStr(i.key) && isStr(i.la
 /** Returns a clean session, or null when the data cannot be trusted. */
 export function readSession(x: unknown): Session | null {
   if (!obj(x) || x.version !== 2 || !isStr(x.id) || !isStr(x.request) || x.request.length > MAX_LENGTH) return null;
-  const b = obj(x.brief) ? x.brief : {}, d = obj(x.done) ? x.done : {}, g = obj(x.gate) ? x.gate : {};
+  const b = obj(x.brief) ? x.brief : {}, d = obj(x.done) ? x.done : {}, g = obj(x.gate) ? x.gate : {}, m = obj(x.meter) ? x.meter : null;
+  const amount = (v: unknown): v is number => isNum(v) && v >= 0 && v <= 1e7;
   const added = <K extends string>(v: unknown, k: K) => (Array.isArray(v) ? v.filter((y) => obj(y) && isStr(y.id) && isStr(y.text) && isStr(y[k])) as ({ id: string; text: string } & Record<K, string>)[] : []);
   return {
     version: 2, id: x.id, title: str(x.title), request: x.request, createdAt: str(x.createdAt), updatedAt: str(x.updatedAt),
@@ -26,6 +28,8 @@ export function readSession(x: unknown): Session | null {
     brief: { edits: dict(b.edits, isStr), removed: strings(b.removed), added: added(b.added, 'section') },
     done: { checked: dict(d.checked, isBool), edits: dict(d.edits, isStr), removed: strings(d.removed), added: added(d.added, 'group') },
     tone: x.tone === 'formal' ? 'formal' : 'friendly', gate: { blockers: { ...defaultGate().blockers, ...dict(g.blockers, isBool) }, minCompleteness: isNum(g.minCompleteness) ? Math.min(100, Math.max(0, g.minCompleteness)) : 0 },
+    ...(isStr(x.previous) && x.previous.length <= MAX_LENGTH ? { previous: x.previous } : {}),
+    ...(m ? { meter: { rate: amount(m.rate) ? m.rate : 0, currency: CURRENCIES.includes(m.currency as string) ? (m.currency as string) : CURRENCIES[0], hours: dict(m.hours, amount) } } : {}),
   };
 }
 export function load(): { list: Session[]; current: string | null; ok: boolean } {

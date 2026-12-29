@@ -53,7 +53,7 @@ npm run dev        # http://localhost:5173
 2. **Rules decide the status.** A small trained model suggests a category when the rules have none. It can never confirm anything.
 3. **A person approves every change.** Client replies become proposals first.
 
-More detail: [architecture](docs/ARCHITECTURE.md) · [data and model](docs/DATA_AND_MODEL.md) · [team, AI help and user testing](docs/TEAM.md)
+More detail: [architecture](docs/ARCHITECTURE.md) · [data and model](docs/DATA_AND_MODEL.md) · [team, tools, AI disclosure and user testing](docs/TEAM.md)
 
 ## Known limits
 
@@ -63,6 +63,10 @@ More detail: [architecture](docs/ARCHITECTURE.md) · [data and model](docs/DATA_
 - The model is small and was trained on synthetic sentences. See [data and model](docs/DATA_AND_MODEL.md) for its real scores.
 - Work is saved in one browser, up to 30 analyses. It does not sync. Clearing site data deletes it.
 - Completeness and risk are fixed-rule scores to help you decide what to ask. They do not predict how a project will go.
+
+## AI disclosure
+
+The code, tests, training sentences, sample requests and documents in this repository were generated with Claude (Anthropic) under the team's direction. The app itself calls no AI service. The full list of tools and AI-generated parts is in [docs/TEAM.md](docs/TEAM.md).
 
 ## Built with
 

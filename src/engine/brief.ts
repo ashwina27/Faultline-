@@ -35,21 +35,24 @@ export function buildBrief(a: Analysis, b: Session['brief']): BriefSection[] {
   });
 }
 
-const note = (l: BriefLine) => (l.state === 'added' ? ' (added by you)' : l.state === 'edited' ? ' (edited by you)' : '');
+type Tr = (s: string) => string;
+const same: Tr = (s) => s;
+const note = (l: BriefLine, tr: Tr) => (l.state === 'added' ? ` (${tr('added by you')})` : l.state === 'edited' ? ` (${tr('edited by you')})` : '');
+const words = (l: BriefLine, tr: Tr) => (l.state === 'confirmed' || l.state === 'tbc' ? tr(l.text) : l.text);
 /** Client text goes into files as text: markup characters are escaped so no viewer can run them. */
 export const mdSafe = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/([\\`*_[\]#|~])/g, '\\$1').replace(/\r?\n+/g, ' ');
 
 export interface BriefDoc { title: string; sections: { title: string; lines: string[] }[] }
-export function compile(session: Session, a: Analysis, extras = true): BriefDoc {
-  const sections = buildBrief(a, session.brief).filter((s) => s.lines.length).map((s) => ({ title: s.title, lines: s.lines.map((l) => `${l.text}${note(l)}${l.quote && l.state === 'confirmed' ? `. ${l.from === 'reply' ? 'Client reply' : 'Client'}: “${l.quote}”` : ''}`) }));
+export function compile(session: Session, a: Analysis, extras = true, tr: Tr = same): BriefDoc {
+  const sections = buildBrief(a, session.brief).filter((s) => s.lines.length).map((s) => ({ title: tr(s.title), lines: s.lines.map((l) => `${words(l, tr)}${note(l, tr)}${l.quote && l.state === 'confirmed' ? `. ${tr(l.from === 'reply' ? 'Client reply' : 'Client')}: “${l.quote}”` : ''}`) }));
   if (extras) {
     const tests = doneTest(a.requirements, session.done);
-    if (tests.length) sections.push({ title: 'Acceptance checklist', lines: tests.flatMap((g) => g.tests.map((t) => `[${t.checked ? 'x' : ' '}] ${g.title}: ${t.text}${t.added ? ' (added by you)' : t.edited ? ' (edited by you)' : ''}`)) });
-    if (a.collisions.length) sections.push({ title: 'Unresolved conflicts', lines: a.collisions.map((c) => `${c.title}: “${c.a.evidence.quote}” and “${c.b.evidence.quote}”`) });
-    if (a.questions.length) sections.push({ title: 'Questions for the client', lines: a.questions.map((q) => `${q.number}. ${q[session.tone]}`) });
-    sections.push({ title: 'Start check', lines: [`${a.gate.verdict}. Completeness ${a.completeness.total} of 100.`, ...a.gate.reasons.map((r) => r.text)] });
+    if (tests.length) sections.push({ title: tr('Acceptance checklist'), lines: tests.flatMap((g) => g.tests.map((t) => `[${t.checked ? 'x' : ' '}] ${tr(g.title)}: ${t.added || t.edited ? t.text : tr(t.text)}${t.added ? ` (${tr('added by you')})` : t.edited ? ` (${tr('edited by you')})` : ''}`)) });
+    if (a.collisions.length) sections.push({ title: tr('Unresolved conflicts'), lines: a.collisions.map((c) => `${tr(c.title)}: “${c.a.evidence.quote}”, “${c.b.evidence.quote}”`) });
+    if (a.questions.length) sections.push({ title: tr('Questions for the client'), lines: a.questions.map((q) => `${q.number}. ${tr(q[session.tone])}`) });
+    sections.push({ title: tr('Start check'), lines: [`${tr(a.gate.verdict)}. ${tr(`Completeness: ${a.completeness.total} of 100`)}.`, ...a.gate.reasons.map((r) => tr(r.text))] });
   }
-  return { title: session.title || 'Project brief', sections };
+  return { title: session.title || tr('Project brief'), sections };
 }
 export const toText = (d: BriefDoc) => [d.title.toUpperCase(), '', ...d.sections.flatMap((s) => [s.title.toUpperCase(), ...s.lines.map((l) => (/^(?:\d+\.|\[)/.test(l) ? l : `- ${l}`)), ''])].join('\n').trim() + '\n';
 export const toMarkdown = (d: BriefDoc) => [`# ${mdSafe(d.title)}`, '', ...d.sections.flatMap((s) => [`## ${s.title}`, '', ...s.lines.map((l) => { const m = /^\[( |x)\] (.*)$/s.exec(l); return m ? `- [${m[1]}] ${mdSafe(m[2])}` : /^\d+\./.test(l) ? mdSafe(l) + '  ' : `- ${mdSafe(l)}`; }), ''])].join('\n').trim() + '\n';

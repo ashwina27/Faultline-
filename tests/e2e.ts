@@ -178,6 +178,9 @@ test('3D film starts, draws and moves with the scroll', async ({ page, url }) =>
   await page.goto(url); await page.locator('.sky canvas.in').waitFor({ timeout: 45000 });
   const shot = (p: number) => page.evaluate((at) => { (window as never as { __film: { renderAt(p: number): void } }).__film.renderAt(at); return document.querySelector<HTMLCanvasElement>('.sky canvas')!.toDataURL('image/jpeg', 0.5); }, p); const a = await shot(0), b = await shot(9.5); assert.ok(a.length > 8000, 'the first frame looks empty'); assert.notEqual(a, b);
 }, { motion: 'low', width: 640, height: 400 });
+test('3D film started part-way down the page copes with a first frame stamped in the past', async ({ page, url }) => {
+  await page.goto(url); await page.evaluate(() => scrollTo({ top: innerHeight * 5, behavior: 'instant' })); await page.locator('footer select').selectOption('medium'); await page.locator('.sky canvas.in').waitFor({ timeout: 45000 }); await page.waitForTimeout(1500);
+}, { width: 500, height: 320, init: () => { const real = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => real((t) => f(t - 300)); } });
 test('no WebGL still gives a full home page', async ({ page, url }) => { await page.goto(url); await page.waitForTimeout(800); assert.equal(await page.locator('.sky canvas').count(), 0); assert.ok(await page.locator('.poster:not(.hidden)').isVisible()); assert.ok(await page.locator('h1').isVisible()); },
   { motion: 'auto', init: () => { HTMLCanvasElement.prototype.getContext = (() => null) as never; } });
 for (const [w, h] of [[360, 740], [768, 1024], [1024, 768]]) test(`no sideways scroll at ${w}px, and the menu works`, async (c) => {

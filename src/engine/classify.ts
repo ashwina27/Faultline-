@@ -7,9 +7,13 @@
 import type { Category, Classification } from './types';
 import { CATEGORIES } from './types';
 import raw from '../data/model.json';
+import requirementRaw from '../data/model-requirement.json';
+import vagueRaw from '../data/model-vague.json';
 
 export interface Model { labels: string[]; vocab: string[]; idf: number[]; weights: number[][]; bias: number[]; meta: Record<string, unknown> }
 export const model = raw as unknown as Model;
+/** Two yes or no models. They only point a person at a sentence and never change a status. */
+export const yesNo = { requirement: requirementRaw as unknown as Model, vague: vagueRaw as unknown as Model };
 
 const RULES: Record<Category, RegExp> = {
   Budget: /\b(budget|price|cost|pay you|spend|afford|quote|fee|cheap|invoice|deposit|rupees|dollars|euros|pounds)\b|[₹$€£]\s?\d|\brs\.?\s?\d/gi,
@@ -61,6 +65,16 @@ export function modelCategory(text: string): { category: Category; confidence: n
   const k = p.indexOf(Math.max(...p));
   return { category: model.labels[k] as Category, confidence: p[k] };
 }
+
+const indexes = new Map<Model, Map<string, number>>();
+/** How sure a yes or no model is that the answer is yes, or null when it knows none of the words. */
+export function yesChance(task: keyof typeof yesNo, text: string): number | null {
+  const m = yesNo[task];
+  let words = indexes.get(m);
+  if (!words) indexes.set(m, (words = new Map(m.vocab.map((w, i) => [w, i]))));
+  return tokens(text).some((w) => words.has(w)) ? probabilities(m, words, text)[1] : null;
+}
+export const saysYes = (task: keyof typeof yesNo, text: string) => (yesChance(task, text) ?? 0) >= (yesNo[task].meta.threshold as number);
 
 /**
  * `fixed` is the category of the extraction rule that found the item, if there was one, and it wins.

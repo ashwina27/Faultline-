@@ -1,26 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Level, Status } from '../engine/types';
+import { t } from '../i18n';
 
 export const Mark = () => (
   <svg className="mark" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="2.8"><path d="M18 5a11 11 0 0 1 0 22M18 11a5 5 0 0 1 0 10" /><path d="M14 5a11 11 0 0 0 0 22M14 11a5 5 0 0 0 0 10" transform="translate(0 2.4)" /></g></svg>
 );
 
 /** Status is always written in words. Shape and line style repeat it for people who do not see the colour. */
-export const StatusTag = ({ status }: { status: Status }) => <span className={`tag s-${status.toLowerCase()}`}>{status}</span>;
-export const RiskTag = ({ level, points }: { level: Level; points?: number }) => <span className={`risk r-${level.toLowerCase()}`}><i aria-hidden="true"><b /><b /><b /></i>{level}{points !== undefined ? ` (${points})` : ''}</span>;
+export const StatusTag = ({ status }: { status: Status }) => <span className={`tag s-${status.toLowerCase()}`}>{t(status)}</span>;
+export const RiskTag = ({ level, points }: { level: Level; points?: number }) => <span className={`risk r-${level.toLowerCase()}`}><i aria-hidden="true"><b /><b /><b /></i>{t(level)}{points !== undefined ? ` (${points})` : ''}</span>;
 
 export async function copyText(text: string): Promise<boolean> {
   try { await navigator.clipboard.writeText(text); return true; } catch {
-    const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select();
-    let ok = false; try { ok = document.execCommand('copy'); } catch { /* blocked */ } t.remove(); return ok;
+    const box = document.createElement('textarea'); box.value = text; box.setAttribute('readonly', ''); box.style.cssText = 'position:fixed;opacity:0'; document.body.append(box); box.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch { /* blocked */ } box.remove(); return ok;
   }
 }
 export function CopyButton({ text, children, className = 'btn ghost small', label }: { text: () => string; children: ReactNode; className?: string; label?: string }) {
   const [state, set] = useState<'idle' | 'ok' | 'no'>('idle');
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
-  return <button type="button" className={className} aria-label={label} onClick={async () => { const ok = await copyText(text()); set(ok ? 'ok' : 'no'); clearTimeout(timer.current); timer.current = window.setTimeout(() => set('idle'), 1800); }}><span aria-live="polite">{state === 'ok' ? 'Copied' : state === 'no' ? 'Copy failed' : children}</span></button>;
+  return <button type="button" className={className} aria-label={label} onClick={async () => { const ok = await copyText(text()); set(ok ? 'ok' : 'no'); clearTimeout(timer.current); timer.current = window.setTimeout(() => set('idle'), 1800); }}><span aria-live="polite">{state === 'ok' ? t('Copied') : state === 'no' ? t('Copy failed') : children}</span></button>;
 }
 export function download(name: string, text: string, type: string) {
   const url = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` })), a = document.createElement('a');
@@ -32,7 +33,7 @@ export function Dial({ total, parts, size = 132 }: { total: number; parts: { cat
   let at = 0;
   const arc = (from: number, to: number, r: number) => { const p = (v: number) => { const a = (v / 100) * Math.PI * 2 - Math.PI / 2; return `${(50 + r * Math.cos(a)).toFixed(2)} ${(50 + r * Math.sin(a)).toFixed(2)}`; }; return `M${p(from)}A${r} ${r} 0 ${to - from > 50 ? 1 : 0} 1 ${p(to)}`; };
   return (
-    <svg className="dial" viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={`Completeness ${total} out of 100`}>
+    <svg className="dial" viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={t('Completeness {n} out of 100', { n: total })}>
       {parts.map((p) => { const from = at + 0.7, to = at + p.weight - 0.7; at += p.weight; return <path key={p.category} className={`arc s-${p.status.toLowerCase()}`} d={arc(from, to, 44)} />; })}
       <text x="50" y="56" textAnchor="middle">{total}</text>
     </svg>
@@ -42,7 +43,7 @@ export const Section = ({ id, title, note, children, actions }: { id?: string; t
   <section id={id} className="block"><div className="block-head"><div><h2>{title}</h2>{note && <p>{note}</p>}</div>{actions && <div className="row">{actions}</div>}</div>{children}</section>
 );
 /** Shows text with quoted ranges marked. Everything is rendered as text nodes, never as HTML. */
-export function Marked({ text, spans, active, onPick }: { text: string; spans: { start: number; end: number; id: string; kind: string }[]; active?: { start: number; end: number }[]; onPick?: (id: string) => void }) {
+export function Marked({ text, spans, active, onPick }: { text: string; spans: { start: number; end: number; id: string; kind: string; ref?: string; status?: string }[]; active?: { start: number; end: number }[]; onPick?: (id: string) => void }) {
   const cuts = new Set([0, text.length]);
   const act = active ?? [];
   for (const s of [...spans, ...act]) { cuts.add(Math.max(0, s.start)); cuts.add(Math.min(text.length, s.end)); }
@@ -51,7 +52,7 @@ export function Marked({ text, spans, active, onPick }: { text: string; spans: {
     const [a, b] = [pts[i], pts[i + 1]], piece = text.slice(a, b), on = act.some((s) => s.start <= a && s.end >= b);
     const mine = spans.filter((s) => s.start <= a && s.end >= b).sort((x, y) => x.end - x.start - (y.end - y.start));
     if (!mine.length && !on) { out.push(piece); continue; }
-    out.push(<mark key={a} className={`${mine[0]?.kind ?? ''} ${on ? 'on' : ''}`} data-start={a} onClick={mine[0] && onPick ? () => onPick(mine[0].id) : undefined}>{piece}</mark>);
+    out.push(<mark key={a} className={`${mine[0]?.kind ?? ''} ${on ? 'on' : ''}`} data-start={a} data-ref={mine[0]?.ref} data-from={mine[0]?.start} data-to={mine[0]?.end} data-status={mine[0]?.status} onClick={mine[0] && onPick ? () => onPick(mine[0].id) : undefined}>{piece}</mark>);
   }
   return <>{out}</>;
 }
