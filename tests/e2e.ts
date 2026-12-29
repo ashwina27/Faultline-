@@ -238,7 +238,8 @@ test('Agreement Sheet is the only thing on the printed page', async (c) => {
 });
 test('boxes lift and lean in 3D under the normal pointer, then settle, and still open', async ({ page, url }) => {
   await page.goto(url); const box = page.locator('.line a').first(); await box.scrollIntoViewIfNeeded(); const flat = () => box.evaluate((e) => getComputedStyle(e).transform), lies = await flat(); await box.hover({ position: { x: 20, y: 20 } });
-  assert.ok(await box.evaluate((e) => e.classList.contains('up'))); assert.match(await flat(), /matrix3d/); assert.notEqual(await flat(), lies); assert.equal(await box.evaluate((e) => getComputedStyle(e).cursor), 'pointer');
+  assert.ok(await box.evaluate((e) => e.classList.contains('up'))); /* The tilt eases in, so its first frame is still flat. */
+  await page.waitForFunction(() => /matrix3d/.test(getComputedStyle(document.querySelector('.line a')!).transform), null, { timeout: 3000 }); assert.notEqual(await flat(), lies); assert.equal(await box.evaluate((e) => getComputedStyle(e).cursor), 'pointer');
   await page.mouse.move(2, 200); await page.locator('.line .up').waitFor({ state: 'detached' }); await box.click(); assert.equal(new URL(page.url()).hash, '#workspace/evidence');
 });
 
