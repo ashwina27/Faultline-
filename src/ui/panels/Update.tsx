@@ -8,7 +8,7 @@ import { CopyButton, Fold, Section } from '../kit';
 import { locale, t } from '../../i18n';
 
 const KIND = { answers: 'Answers an open point', 'new-scope': 'New scope', contradiction: 'Contradicts an earlier point' };
-export function Update({ session, a, change }: PanelProps) {
+export function Update({ session, a, change, go }: PanelProps) {
   const [text, setText] = useState(''), [error, setError] = useState('');
   const [filter, setFilter] = useState('All');
   const pending = session.changes.filter((c) => c.status === 'pending'), last = session.replies.at(-1);
@@ -29,8 +29,9 @@ export function Update({ session, a, change }: PanelProps) {
           <div className="row"><button type="submit" className="btn small">{t('Read reply')}</button>{error && <p className="error" role="alert">{error}</p>}</div></form>
         {last && last.unread.length > 0 && <div className="unread"><b>{t('Not applied from the last reply. Please review.')}</b><ul>{last.unread.map((u, i) => <li key={i}>{t(u)}</li>)}</ul></div>}
         <div aria-live="polite">{last && !session.changes.some((c) => c.replyId === last.id) && <p className="empty">{t('No changes were found in the last reply.')}</p>}</div>
-        {pending.length > 0 && <><div className="block-head"><h3>{t('Proposed changes: {n}', { n: pending.length })}</h3><p className="hint">{t('Nothing changes until you approve it.')}</p></div>
+        {pending.length > 0 && <><div className="block-head"><h3>{t('Proposed changes: {n}', { n: pending.length })}</h3><p className="hint">{t('Nothing changes until you approve it.')}</p>{pending.length > 1 && <button type="button" className="btn small" onClick={() => change(pending.reduce((x, c) => decide(x, c.id, 'approved'), session))}>{t('Approve all {n}', { n: pending.length })}</button>}</div>
           <ul className="changes">{pending.map((c) => <Proposal key={c.id} c={c} set={(s) => change(decide(session, c.id, s))} />)}</ul></>}
+        {!pending.length && session.changes.length > 0 && <button type="button" className="btn small next" onClick={() => go('start')}>{t('Check if you can start')}</button>}
       </Section>
       <Fold id="at-creep" title={t('Scope Creep Meter')} count={c.rows.length} actions={c.rows.length > 0 ? <CopyButton text={() => changeNote(session, t)}>{t('Copy change note')}</CopyButton> : undefined}>
         {c.rows.length ? <><ul className="creep">{c.rows.map((r) => <li key={r.id}><div><span className="ctype">{t(KIND[r.type])}</span><b>{t(r.after)}</b><q>{r.quote}</q>{r.status === 'pending' && <small>{t('Waiting for approval')}</small>}</div><label>{t('Extra hours')}<input type="number" min={0} max={9999} step={0.5} inputMode="decimal" value={r.hours || ''} placeholder="0" aria-label={t('Extra hours for {x}', { x: t(r.after) })} onChange={(e) => meter({ hours: { ...m.hours, [r.id]: Math.min(9999, Math.max(0, +e.target.value || 0)) } })} /></label></li>)}</ul>

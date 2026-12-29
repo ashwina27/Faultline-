@@ -1,7 +1,7 @@
 /** Where each feature lives in the workspace. A link such as #workspace/tree opens that part. */
 export type Tab = 'review' | 'brief' | 'ask' | 'update' | 'start' | 'compare';
 export const PLACES: Record<string, [Tab, string]> = {
-  evidence: ['review', 'evidence'], vague: ['review', 'vague'], second: ['review', 'second'], completeness: ['review', 'completeness'], collision: ['review', 'collision'], tree: ['review', 'tree'], risk: ['review', 'evidence'],
+  evidence: ['review', 'evidence'], vague: ['review', 'vague'], second: ['review', 'second'], completeness: ['review', 'completeness'], collision: ['review', 'collision'], tree: ['review', 'tree'], risk: ['review', 'evidence'], category: ['review', 'evidence'],
   answer: ['update', 'answer'], ledger: ['update', 'ledger'], creep: ['update', 'creep'], change: ['update', 'creep'],
   path: ['ask', 'path'], questions: ['ask', 'questions'], link: ['ask', 'send'], language: ['ask', 'questions'],
   gate: ['start', 'gate'], checkers: ['start', 'checkers'], guard: ['start', 'guard'], done: ['brief', 'done'], owes: ['brief', 'owes'], compare: ['compare', 'compare'],

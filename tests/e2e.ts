@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
+import { PLACES, SAMPLE, SAMPLE_REPLY } from '../src/ui/places';
 import type { BrowserContext, Page } from 'playwright-core';
 import { preview } from 'vite';
 
@@ -181,15 +182,25 @@ test('home: five connected steps show live results and their icons load', async 
 });
 
 test('every feature on the home page opens its own working part', async ({ page, url }) => {
-  await page.goto(url); const links = await page.locator('.line a[href^="#workspace/"]').evaluateAll((els) => els.map((e) => e.getAttribute('href')!)); assert.equal(links.length, 20); assert.equal(new Set(links).size, 20);
+  await page.goto(url); const links = [...new Set(await page.locator('.after a[href^="#workspace/"]').evaluateAll((els) => els.map((e) => e.getAttribute('href')!)))]; assert.equal(links.length, 20);
+  for (const href of links) { await page.goto(`${url}#home`); await page.locator(`.after a[href="${href}"]`).first().click(); await page.locator('.here').waitFor(); assert.equal(await page.locator('.here').getAttribute('id'), `at-${PLACES[href.split('/')[1]][1]}`); }
+});
+test('every feature address opens its own working part', async ({ page, url }) => {
   const parts = new Set<string>();
-  for (const href of links) {
-    await page.goto(`${url}#home`); await page.locator(`.line a[href="${href}"]`).click(); const here = page.locator('.here'); await here.waitFor(); assert.ok(await here.isVisible(), href);
-    parts.add(`${await page.locator('.tabs [aria-selected=true]').getAttribute('id')} ${await here.getAttribute('id')}`); const top = (await here.boundingBox())!.y; assert.ok(top < 700, `${href} is off the screen at ${top}`); assert.equal(await page.locator('details.here:not([open])').count(), 0);
+  for (const id of Object.keys(PLACES)) {
+    await page.goto(`${url}#home`); await page.goto(`${url}#workspace/${id}`); const here = page.locator('.here'); await here.waitFor(); assert.ok(await here.isVisible(), id);
+    parts.add(`${await page.locator('.tabs [aria-selected=true]').getAttribute('id')} ${await here.getAttribute('id')}`); const top = (await here.boundingBox())!.y; assert.ok(top < 700, `${id} is off the screen at ${top}`); assert.equal(await page.locator('details.here:not([open])').count(), 0);
   }
-  assert.ok(parts.size >= 17, `${parts.size} places`); assert.equal(await page.locator('.summary').count(), 1); await page.goto(`${url}#workspace`); await page.getByRole('button', { name: 'New request' }).click(); assert.equal(await page.locator('.saved li').count(), 1);
+  assert.ok(parts.size >= 17, `${parts.size} places`); await page.goto(`${url}#workspace`); await page.getByRole('button', { name: 'New request' }).click(); assert.equal(await page.locator('.saved li').count(), 1);
 });
 
+test('the whole workflow: paste, review, ask, answer, approve, start, export', async (c) => {
+  const { page } = c; await openRequest(c, SAMPLE); const total = async () => +(await text(page, '.dial text')), first = await total();
+  assert.ok((await page.locator('.reqs > li').count()) > 5); await page.getByRole('button', { name: 'Go to the questions' }).click(); assert.ok((await page.locator('.questions > li').count()) >= 4);
+  await page.getByRole('button', { name: 'I have a reply' }).click(); await page.fill('#reply', SAMPLE_REPLY); await page.getByRole('button', { name: 'Read reply' }).click(); assert.equal(await total(), first);
+  await page.getByRole('button', { name: 'Approve all 4' }).click(); assert.ok((await total()) > first); await page.getByRole('button', { name: 'Check if you can start' }).click(); assert.equal(await text(page, '.gate strong'), 'READY TO START');
+  await page.getByRole('button', { name: 'Open the brief' }).click(); assert.ok((await page.locator('.brief .l-confirmed').count()) >= 5); const { body } = await saved(page, () => page.getByRole('button', { name: 'Export', exact: true }).click()); assert.match(body, /contact form/i); assert.match(body, /10 June/);
+});
 /* Round 2 features */
 test('Hindi: switches at once, keeps the client’s words, survives a reload and switches back', async (c) => {
   const { page } = c; await openRequest(c, CLASH); const quotes = await page.locator('.req q').allInnerTexts(), points = await page.locator('.reqs > li').count();
@@ -239,7 +250,7 @@ test('Agreement Sheet is the only thing on the printed page', async (c) => {
 test('boxes lift and lean in 3D under the normal pointer, then settle, and still open', async ({ page, url }) => {
   await page.goto(url); const box = page.locator('.line a').first(); await box.scrollIntoViewIfNeeded(); const flat = () => box.evaluate((e) => getComputedStyle(e).transform), lies = await flat(); await box.hover({ position: { x: 20, y: 20 } });
   assert.ok(await box.evaluate((e) => e.classList.contains('up'))); /* The tilt eases in, so its first frame is still flat. */
-  await page.waitForFunction(() => /matrix3d/.test(getComputedStyle(document.querySelector('.line a')!).transform), null, { timeout: 3000 }); assert.notEqual(await flat(), lies); assert.equal(await box.evaluate((e) => getComputedStyle(e).cursor), 'pointer');
+  await page.waitForFunction((e) => /matrix3d/.test(getComputedStyle(e!).transform), await box.elementHandle(), { timeout: 3000 }); assert.notEqual(await flat(), lies); assert.equal(await box.evaluate((e) => getComputedStyle(e).cursor), 'pointer');
   await page.mouse.move(2, 200); await page.locator('.line .up').waitFor({ state: 'detached' }); await box.click(); assert.equal(new URL(page.url()).hash, '#workspace/evidence');
 });
 

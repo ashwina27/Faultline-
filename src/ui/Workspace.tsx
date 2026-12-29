@@ -4,7 +4,7 @@ import { SAMPLES } from '../engine/samples';
 import type { Analysis, Session } from '../engine/types';
 import { compile, toJson, toMarkdown, toText } from '../engine/brief';
 import { useStore } from '../state/store';
-import { CopyButton, Dial, Marked, Poster, download } from './kit';
+import { CopyButton, Dial, Marked, download } from './kit';
 import { locale, t } from '../i18n';
 import { Review } from './panels/Review';
 import { Brief } from './panels/Brief';
@@ -55,16 +55,15 @@ function Paste({ list, start, open, remove }: { list: Session[]; start: (t: stri
   };
   return (
     <div className="paste">
-      <Poster back />
       <form onSubmit={(e) => { e.preventDefault(); submit(); }}>
         <h1><label htmlFor="request">{t('Paste the client’s request')}</label></h1>
-        <textarea id="request" ref={box} value={text} rows={11} placeholder={t('An email or a chat, in English')} aria-invalid={!!error} aria-describedby="request-note" onChange={(e) => { setText(e.target.value); setError(''); }} onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submit(); }} />
+        <textarea id="request" ref={box} value={text} rows={7} placeholder={t('An email or a chat, in English')} aria-invalid={!!error} aria-describedby="request-note" onChange={(e) => { setText(e.target.value); setError(''); }} onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submit(); }} />
         <div className="paste-foot"><button type="submit" className="btn">{t('Analyse request')}</button>{text && <button type="button" className="btn ghost" onClick={() => { setText(''); setError(''); box.current?.focus(); }}>{t('Clear text')}</button>}
           <p id="request-note" className={error ? 'error' : ''} role={error ? 'alert' : undefined}>{error || t('Your text stays in this browser.')}</p></div>
       </form>
       <aside>
         <h2>{t('Or try a sample')}</h2>
-        <ul className="samples">{SAMPLES.map((s) => <li key={s.id}><button type="button" onClick={() => { setText(s.text); setError(''); box.current?.focus(); }}><b>{t(s.name)}</b><span>{s.text}</span></button></li>)}</ul>
+        <ul className="samples">{SAMPLES.map((s) => <li key={s.id}><button type="button" onClick={() => { setText(s.text); setError(''); box.current?.focus(); }}>{t(s.name)}</button></li>)}</ul>
         {list.length > 0 && <><h2>{t('Saved in this browser')}</h2><ul className="saved">{list.map((s) => <li key={s.id}><button type="button" onClick={() => open(s.id)}><b>{nameOf(s)}</b><span>{when(s.updatedAt)}</span></button><button type="button" className="plain" aria-label={t('Delete {x}', { x: nameOf(s) })} onClick={() => remove(s)}>{t('Delete')}</button></li>)}</ul></>}
       </aside>
     </div>
@@ -84,12 +83,12 @@ function Open({ feature, session, list, change, close, clear }: { feature?: stri
   useEffect(() => { if (picked) source.current?.querySelector('mark.on')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [picked]);
   useEffect(() => {
     const place = feature ? PLACES[feature] : undefined; if (!place) return;
-    setTab(place[0]); if (feature === 'risk') setPicked(a.requirements.find((r) => r.risk.level === 'High')?.id ?? null);
+    setTab(place[0]); if (feature === 'risk' || feature === 'category') setPicked(a.requirements.find((r) => (feature === 'risk' ? r.risk.level === 'High' : r.kind !== 'vague' && r.category === 'Functionality' && r.evidence) || false)?.id ?? null);
     /* Two frames: one for the new step to appear, one for its size to settle. */
     const wait = setTimeout(() => {
       const el = document.getElementById(`at-${place[1]}`) ?? document.getElementById('panel'); if (!el) return;
       if (el instanceof HTMLDetailsElement) el.open = true;
-      (feature === 'risk' && document.querySelector('.reqs .open') || el).scrollIntoView({ block: 'start', behavior: 'instant' }); el.classList.add('here'); if (feature === 'language') document.getElementById('msg-lang')?.focus({ preventScroll: true });
+      ((feature === 'risk' || feature === 'category') && document.querySelector('.reqs .open') || el).scrollIntoView({ block: 'start', behavior: 'instant' }); el.classList.add('here'); if (feature === 'language') document.getElementById('msg-lang')?.focus({ preventScroll: true });
     }, 120);
     return () => clearTimeout(wait);
   }, [feature]);

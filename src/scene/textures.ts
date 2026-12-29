@@ -56,7 +56,7 @@ export function evidenceTexture(): THREE.CanvasTexture {
   x.strokeStyle = '#e9fff3'; x.lineWidth = 10; x.strokeRect(5, 5, 1014, 1014);
   x.fillStyle = '#6fe0ab'; x.font = `500 32px ${MONO}`; x.fillText('Client request', 64, 96);
   x.font = `650 62px ${DISPLAY}`;
-  const rows: [string, boolean][][] = [[['We need a website', true]], [['with a ', false], ['contact form', true], ['.', false]], [['Make it ', false], ['modern', false], ['.', false]]];
+  const rows: [string, boolean][][] = [[['We need a modern', false]], [['website', true], ['  with a', false]], [['contact form', true], ['.', false]]];
   rows.forEach((r, i) => { let px = 64; const y = 190 + i * 96; for (const [t, on] of r) { const w = x.measureText(t).width; if (on) { x.fillStyle = '#39f59b'; x.fillRect(px - 8, y - 56, w + 16, 76); x.fillStyle = '#02110a'; } else x.fillStyle = '#dcffec'; x.fillText(t, px, y); px += w; } });
   const line = (y: number, tag: string, name: string, mode: 0 | 1 | 2) => {
     x.strokeStyle = 'rgba(120,255,190,.35)'; x.lineWidth = 3; x.beginPath(); x.moveTo(64, y - 74); x.lineTo(960, y - 74); x.stroke();
@@ -65,7 +65,7 @@ export function evidenceTexture(): THREE.CanvasTexture {
     if (mode === 0) { x.fillStyle = '#39f59b'; x.fillRect(960 - w, y - 48, w, 64); x.fillStyle = '#02110a'; } else { x.strokeStyle = mode === 1 ? '#d9f36b' : '#a9c4b6'; x.setLineDash(mode === 2 ? [10, 8] : []); x.strokeRect(960 - w, y - 48, w, 64); x.setLineDash([]); x.fillStyle = mode === 1 ? '#d9f36b' : '#a9c4b6'; }
     x.fillText(tag, 960 - w + 24, y - 5);
   };
-  line(560, 'Confirmed', 'Website', 0); line(680, 'Confirmed', 'Contact form', 0); line(800, 'Unclear', '“modern”', 1); line(920, 'Missing', 'Deadline', 2);
+  line(560, 'Confirmed', 'Website', 0); line(680, 'Confirmed', 'Contact form', 0); line(800, 'Unclear', '“modern”', 1); line(920, 'Missing', 'Budget', 2);
   return finish(c);
 }
 /** Soft round glow used in place of bloom on small devices and for the end light. */

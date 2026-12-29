@@ -32,7 +32,7 @@ npm run dev        # http://localhost:5173
 
 ## What it does
 
-The home page takes one sample request through the five main steps: Evidence File, Collision Detector, Answer-by-Number, Decision Ledger and Start Gate. Each feature there links to its own place in the workspace, such as `#workspace/tree`.
+The home page opens with a short 3D film. Then one sample request goes through five connected steps: Read (Evidence File), Check (Collision Detector), Ask (Answer-by-Number), Approve (Decision Ledger) and Start (Start Gate). Each step also links to three smaller features. Every feature has its own address, such as `#workspace/tree`.
 
 | Feature | Where |
 | --- | --- |
@@ -48,7 +48,7 @@ The home page takes one sample request through the five main steps: Evidence Fil
 | Shortest Path to Start: the fewest answers that open the gate | Workspace, Ask |
 | Client answer link and Client Review Sheet: the client picks answers and copies one reply | Workspace, Ask |
 | WhatsApp and email buttons that open your own app with the message filled in | Workspace, Ask |
-| Answer-by-Number and Decision Ledger. Nothing changes until you approve it | Workspace, Update |
+| Answer-by-Number and Decision Ledger. Nothing changes until you approve it, one by one or all at once | Workspace, Update |
 | Scope Creep Meter and change note: added work, in hours and a rate you type | Workspace, Update |
 | Version Compare: what changed between two versions | Workspace, Compare |
 | Start Gate, Five Checkers and a Judge, Assumption Guard | Workspace, Start check |

@@ -15,7 +15,7 @@ export function Start({ session, a, change, go }: PanelProps) {
       <Section id="at-gate" title={t('Start Gate')}>
         <div className={`gate ${a.gate.ready ? 'yes' : 'no'}`}><strong>{t(a.gate.verdict)}</strong>
           <div>{a.gate.reasons.length > 0 && <><h3>{t('Still blocking')}</h3><ul>{a.gate.reasons.map((r) => <li key={r.key}>{t(r.text)}</li>)}</ul></>}<h3>{t('Settled')}</h3>{a.gate.passed.length ? <ul className="ok">{a.gate.passed.map((r) => <li key={r.key}>{t(r.text)}</li>)}</ul> : <p>{t('Nothing yet.')}</p>}</div></div>
-        {!a.gate.ready && <button type="button" className="btn small" onClick={() => go('ask')}>{t('Ask the client')}</button>}
+        {a.gate.ready ? <button type="button" className="btn small" onClick={() => go('brief')}>{t('Open the brief')}</button> : <button type="button" className="btn small" onClick={() => go('ask')}>{t('Ask the client')}</button>}
         <details className="rules"><summary>{t('Choose what blocks the start')}</summary>
           <fieldset><legend className="sr">{t('Blocking rules')}</legend>{GATE_RULES.map((r) => <label key={r.key}><input type="checkbox" checked={!!g.blockers[r.key]} onChange={(e) => set({ blockers: { ...g.blockers, [r.key]: e.target.checked } })} />{t(r.label)}</label>)}
             <label className="min" htmlFor="min">{t('Minimum completeness')}: {g.minCompleteness || t('off')}<input id="min" type="range" min={0} max={100} step={5} value={g.minCompleteness} onChange={(e) => set({ minCompleteness: +e.target.value })} /></label></fieldset>
