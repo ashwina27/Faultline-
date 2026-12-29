@@ -24,7 +24,7 @@ These are software checks, not user feedback.
 
 ## User sessions
 
-Plan: five people, about ten minutes each. Do not help unless they are stuck.
+Plan for timed sessions, not run yet: five people, about ten minutes each. Do not help unless they are stuck.
 
 | Task | Ask them to |
 | --- | --- |
@@ -44,7 +44,20 @@ Invented for practice. They are not from real clients.
 
 ### Results
 
-No sessions recorded yet. Ease is from 1 (hard) to 5 (easy).
+#### Informal feedback
+
+Four people tried the website: two students and two freelancers. The team collected this feedback informally. Times, scores and dates were not recorded.
+
+| Person | What they tried | What they said |
+| --- | --- | --- |
+| Student 1 | The conflicting dates feature | Liked how it explained what was wrong |
+| Student 2 | The website | Found it simple and easy to use |
+| Freelancer 1 | A client message | Liked how it pointed out missing details and suggested questions |
+| Freelancer 2 | Vague word detection, the Hindi option and Markdown export | Found them really useful |
+
+#### Planned timed sessions
+
+These have not been run yet, so the table is empty. Ease is from 1 (hard) to 5 (easy).
 
 | Person | Role | Date | Tasks done (of 5) | Time | Ease | What confused them | What we changed |
 | --- | --- | --- | --- | --- | --- | --- | --- |

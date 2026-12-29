@@ -2,6 +2,8 @@
 
 **Live site:** https://faultline-jet.vercel.app
 
+**Demo video:** https://youtu.be/1o-gTZQjR5U
+
 Built for the HackTheFuture hackathon, problem statement BriefReady.
 
 Other tools summarize requests. Faultline finds where they'll crack.
@@ -48,7 +50,9 @@ These are the three we named in our Round 1 abstract. All three are built.
 
 Add these to the end of the site address. From the "later roadmap" we also built Version Compare and the Client Review Sheet.
 
-**Not done yet:** agreement between two human labellers (Cohen's kappa) and user testing. The training sentences are invented, not real client requests.
+**User feedback so far:** two students and two freelancers tried the website and gave [informal feedback](docs/USABILITY.md#results).
+
+**Not done yet:** agreement between two human labellers (Cohen's kappa) and timed user sessions. The training sentences are invented, not real client requests.
 
 ## What it does
 

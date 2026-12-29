@@ -68,4 +68,4 @@ Label the same set of sentences separately, so that agreement can be measured.
 
 ## User testing
 
-The test plan and the results table are in [USABILITY.md](USABILITY.md). No sessions have been recorded yet.
+Four people (two students and two freelancers) tried the website and gave informal feedback. See [USABILITY.md](USABILITY.md). The timed sessions planned there have not been run yet.
