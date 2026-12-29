@@ -42,25 +42,23 @@ Exact versions are in `package.json`.
 
 ## Contributions
 
-Roles come from the Round 1 abstract. Claude wrote the Round 2 code, as disclosed above. Each member confirms or corrects their own list before submission.
+Both members worked with Claude, which wrote the code and drafted the documents, as disclosed above.
 
-### Ashwina S: technical build
+### Ashwina S: technical build and complete UI
 
-- **Core logic:** how a request is read, the three labels, and the rule that nothing is Confirmed without the client's own words.
-- **Key features:** Assumption Guard, Answer-by-Number and Start Gate.
-- **Connected features:** Assumption Tree, Collision Detector and Decision Ledger.
-- **Scoring and model:** risk score, completeness score and the category model.
-- **Delivery:** integration, bug fixes and deployment.
+- **Technical build:** how a request is read, the three labels, the exact quotes and the key features, from Evidence File to Start Gate.
+- **Scoring and model:** risk score, completeness score and the trained models.
+- **Complete UI:** the home page with its 3D film and five connected steps, the workspace, and the English and Hindi switch.
+- **Delivery:** integration, fixes and the GitHub repository.
 
-What I did in Round 2, in my own words: _to be filled in by Ashwina_
+**In Round 2:** I did the technical build and the complete UI. I decided how the site should look and work, tried each version and had it changed until it was neat and connected.
 
-### Swetha K: design, testing and content
+### Swetha K: documentation and layout
 
-- **Screens:** home page, workspace layout, scores and checklist.
-- **Content:** sample requests, Replay story, message tone and on-screen text.
-- **Testing:** user sessions, button checks and accessibility checks.
+- **Documentation:** the README, the usability page and the project documents.
+- **Layout:** the other layout work across the pages.
 
-What I did in Round 2, in my own words: _to be filled in by Swetha_
+**In Round 2:** I did the documentation and the other layout work.
 
 ### Both
 
