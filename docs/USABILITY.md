@@ -1,58 +1,63 @@
 # Usability
 
-## What is built in, and checked by browser tests
+Goal: a first-time user can go from a client message to a clear start decision without help.
 
-| For the person using it | How it is checked |
+## Built for ease of use
+
+| Need | What Faultline does |
 | --- | --- |
-| Five connected steps: Read, Check, Ask, Approve, Start | Every feature link on the home page opens its own working part |
-| Works on phones, tablets and laptops | No sideways scrolling at 360, 768 and 1024 pixels wide |
-| Works with a keyboard | Tabs move with the arrow keys, and every button and field has a name |
-| Mistakes can be undone | Reset, Delete, Reject and brief edits can all be taken back |
-| Work is not lost | A reload keeps the request, the replies and the edits |
-| English and Hindi | The switch keeps the client's own words unchanged |
-| Works without 3D | A drawn picture takes the place of the film, and 3D can be switched off |
+| Start quickly | No login. Paste a message or pick a sample |
+| Know what comes next | Five numbered steps, with a button to the next one |
+| Stay in control | Nothing changes until the user approves it |
+| Use any screen | Desktop and phone layouts |
+| Use another language | The interface switches between English and Hindi |
+| Use a slower computer | 3D detail can be lowered or turned off |
 
-These are automatic checks. They do not replace testing with people.
+## Checked by automated tests
 
-## Test with five people
+These are software checks, not user feedback.
 
-Ask freelancers or members of small teams. Allow about ten minutes each. Do not help unless they are stuck, and ask them to say what they are thinking.
+- The whole path works: paste, review, ask, answer, approve, start and export.
+- All 20 feature links on the home page open the right part.
+- Pages do not scroll sideways on a phone-sized screen.
+- The home page works without 3D graphics.
 
-| Task | Say this | It worked if |
-| --- | --- | --- |
-| 1 | "Paste this message and tell me what is still unclear." | They name at least two unclear or missing points |
-| 2 | "Find two things in the message that disagree." | They find both dates |
-| 3 | "Prepare the questions you would send to the client." | They copy the message or make a link |
-| 4 | "The client replied. Update the project." | They paste the reply and approve the changes |
-| 5 | "Can the work start? How do you know?" | They open Start check and give the reason shown there |
+## User sessions
 
-### Sample messages to use
+Plan: five people, about ten minutes each. Do not help unless they are stuck.
 
-These are invented messages for practice. They are not from real clients.
+| Task | Ask them to |
+| --- | --- |
+| 1 | Paste a client message and find one unclear point |
+| 2 | Find the two dates that disagree |
+| 3 | Copy the questions for the client |
+| 4 | Enter the reply `1A, 2B, 3A, 4A` and approve the changes |
+| 5 | Say whether work can start, and why |
 
-**A. For tasks 1 to 5:** We need a modern website with a contact form. Please launch by 10 June. The site must be live by 24 May. Customers send us their event details.
+### Practice messages
 
-**Reply for task 4:** 1A, 2B, 3A, 4A
+Invented for practice. They are not from real clients.
 
-**B. Short and vague:** Build a modern website quickly.
+- **Main message, for all five tasks:** We need a modern website with a contact form. Please launch by 10 June. The site must be live by 24 May. Customers send us their event details.
+- **Short and vague:** Build a modern website quickly.
+- **Asks for something, then rules it out:** We need an online store with login and a blog. Users should log in to order. No login please, it scares people away.
 
-**C. Asks for something, then rules it out:** We need an online store with login and a blog. Users should log in to order. No login please, it scares people away.
+### Results
 
-### What to write down
+No sessions recorded yet. Ease is from 1 (hard) to 5 (easy).
 
-The first row only shows how to fill in the table. **It is an example, not a real session, and does not count as a result.** Delete it when the first real session is added.
+| Person | Role | Date | Tasks done (of 5) | Time | Ease | What confused them | What we changed |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| P1 | | | | | | | |
+| P2 | | | | | | | |
+| P3 | | | | | | | |
+| P4 | | | | | | | |
+| P5 | | | | | | | |
 
-| Session | Date | Role (no names) | Tasks done without help | Minutes | Gaps found | False alarms | What was hard | What we changed |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| *Example* | *Day and month* | *Freelance designer* | *4 of 5* | *9* | *5* | *1* | *Did not see the Ask step at first* | *Made the step easier to see* |
-| 1 | | | | | | | | |
-| 2 | | | | | | | | |
-| 3 | | | | | | | | |
-| 4 | | | | | | | | |
-| 5 | | | | | | | | |
+### How to fill in a row
 
-After the five tasks, ask: "How easy was it, from 1 (hard) to 5 (easy)?" and "Would you use this before starting a job?"
+**Made-up example. This is not a real session or result.**
 
-## Results
-
-No sessions have been recorded yet.
+| Person | Role | Date | Tasks done (of 5) | Time | Ease | What confused them | What we changed |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Example | Freelance designer | DD Month | 4 | 9 min | 4 | Did not see where to paste the reply | Made the button clearer |

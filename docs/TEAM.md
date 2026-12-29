@@ -40,32 +40,32 @@ The team supplied the idea, the feature list, the Round 1 abstract, the black an
 
 Exact versions are in `package.json`.
 
-## Roles
+## Contributions
 
-These are the roles in our Round 1 abstract. AI tools wrote the code, as listed above.
+Roles come from the Round 1 abstract. Claude wrote the Round 2 code, as disclosed above. Each member confirms or corrects their own list before submission.
 
-### Ashwina S: technical lead
+### Ashwina S: technical build
 
-- **Core workflow:** text extraction, the three labels, quote matching and highlighting.
-- **Key features:** Assumption Guard, Answer-by-Number, Start Gate, Assumption Tree, Collision Detector and Decision Ledger.
-- **Scoring and model:** the risk and completeness rules, and the trained models.
-- **Delivery:** integration, bug fixes and putting the site online.
+- **Core logic:** how a request is read, the three labels, and the rule that nothing is Confirmed without the client's own words.
+- **Key features:** Assumption Guard, Answer-by-Number and Start Gate.
+- **Connected features:** Assumption Tree, Collision Detector and Decision Ledger.
+- **Scoring and model:** risk score, completeness score and the category model.
+- **Delivery:** integration, bug fixes and deployment.
 
-### Swetha K: design, content and testing
+What I did in Round 2, in my own words: _to be filled in by Ashwina_
 
-- **Design:** home page, workspace layout, score and checklist screens.
-- **Content:** sample requests, the Replay story and the on-screen text.
-- **Testing:** user sessions, button testing and the accessibility check.
+### Swetha K: design, testing and content
 
-Both members label the shared set of sentences for the agreement score.
+- **Screens:** home page, workspace layout, scores and checklist.
+- **Content:** sample requests, Replay story, message tone and on-screen text.
+- **Testing:** user sessions, button checks and accessibility checks.
 
-### What each of us did in Round 2
+What I did in Round 2, in my own words: _to be filled in by Swetha_
 
-To be filled in by the team, in their own words.
+### Both
 
-- Ashwina S:
-- Swetha K:
+Label the same set of sentences separately, so that agreement can be measured. _Not done yet._
 
 ## User testing
 
-No user testing has been recorded yet. The tasks, sample messages and results table are in [USABILITY.md](USABILITY.md).
+The test plan and the results table are in [USABILITY.md](USABILITY.md). No sessions have been recorded yet.
