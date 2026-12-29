@@ -176,13 +176,13 @@ test('closed parts start closed, open with a click and stay open after a change'
   await page.fill('#title', 'Still open'); assert.equal(await page.locator('.fold[open]').count(), 1);
 });
 test('home: five connected steps show live results and their icons load', async ({ page, url }) => {
-  await page.goto(url); const steps = page.locator('.line > li'); assert.equal(await steps.count(), 5); assert.equal(await page.locator('.helpers li').count(), 15); const sample = await page.locator('.sample').innerText();
+  await page.goto(url); const steps = page.locator('.line > li'); assert.equal(await steps.count(), 5); const sample = await page.locator('.sample').innerText();
   assert.ok(sample.includes(await steps.nth(0).locator('.live q').innerText())); for (const q of await steps.nth(1).locator('.live b').allInnerTexts()) assert.ok(sample.includes(q)); assert.equal(await steps.nth(4).locator('.live s').innerText(), 'NOT YET'); assert.equal(await steps.nth(4).locator('.live strong').innerText(), 'READY TO START');
   await page.evaluate(() => document.querySelectorAll<HTMLImageElement>('.line img').forEach((i) => { i.loading = 'eager'; })); await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('.line img')].every((i) => i.complete && i.naturalWidth === 384));
 });
 
-test('every feature on the home page opens its own working part', async ({ page, url }) => {
-  await page.goto(url); const links = [...new Set(await page.locator('.after a[href^="#workspace/"]').evaluateAll((els) => els.map((e) => e.getAttribute('href')!)))]; assert.equal(links.length, 20);
+test('the five boxes on the home page open their own working parts', async ({ page, url }) => {
+  await page.goto(url); const links = [...new Set(await page.locator('.after a[href^="#workspace/"]').evaluateAll((els) => els.map((e) => e.getAttribute('href')!)))]; assert.equal(links.length, 5);
   for (const href of links) { await page.goto(`${url}#home`); await page.locator(`.after a[href="${href}"]`).first().click(); await page.locator('.here').waitFor(); assert.equal(await page.locator('.here').getAttribute('id'), `at-${PLACES[href.split('/')[1]][1]}`); }
 });
 test('every feature address opens its own working part', async ({ page, url }) => {

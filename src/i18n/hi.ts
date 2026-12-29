@@ -208,7 +208,6 @@ Friendly or formal => दोस्ताना या औपचारिक
 Agreement Sheet => सहमति पत्र
 One page to print or save as PDF => छापने या PDF बनाने के लिए एक पेज
 Control the changes => बदलाव सँभालें
-Shortest Path => सबसे छोटा रास्ता
 Shortest Path to Start => शुरू करने का सबसे छोटा रास्ता
 The fewest answers that open the gate => सबसे कम जवाब जिनसे गेट खुले
 Decision Ledger => फ़ैसलों का बहीखाता

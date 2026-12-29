@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import '@fontsource/poppins/700.css';
+import '@fontsource-variable/archivo/standard.css';
 
 type V = [number, number, number];
 const mat = (color: string, o: Partial<THREE.MeshPhysicalMaterialParameters> = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.28, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.18, ...o });
@@ -17,7 +17,7 @@ const rod = (r: number, h: number, m: M, at?: V, turn?: V, r2 = r) => put(new TH
 const pill = (r: number, h: number, m: M, at?: V, turn?: V) => put(new THREE.Mesh(new THREE.CapsuleGeometry(r, h, 12, 32), m), at, turn);
 const slab = (pts: [number, number][], depth: number, m: M, at?: V, turn?: V, bevel = 0.07) => { const s = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))); const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 6 }); g.translate(0, 0, -depth / 2); return put(new THREE.Mesh(g, m), at, turn); };
 const word = (text: string, size: number, color: string, at: V) => {
-  const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d')!; x.fillStyle = color; x.font = '700 290px Poppins'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 256, 270);
+  const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d')!; x.fillStyle = color; x.font = '800 300px "Archivo Variable"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 256, 270);
   const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; return put(new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map, transparent: true })), at);
 };
 const bubble = (w: number, h: number, m: M, at?: V, left = true) => { const g = new THREE.Group(), k = left ? -1 : 1; g.add(box(w, h, 0.42, m, [0, 0, 0], [0, 0, 0], 0.2)); g.add(slab([[k * w * 0.32, -h / 2 + 0.1], [k * w * 0.02, -h / 2 + 0.1], [k * w * 0.36, -h / 2 - 0.34]], 0.2, m, [0, 0, 0], [0, 0, 0], 0.06)); return put(g, at); };
@@ -45,5 +45,5 @@ function draw(name: string): string {
   cam.position.set(0, 0, (Math.max(s.x, s.y) / 2 / Math.tan((13 * Math.PI) / 180)) * 1.06 + s.z / 2); gl.render(scene, cam); scene.remove(g);
   const x = out.getContext('2d')!; x.clearRect(0, 0, SIZE, SIZE); x.imageSmoothingQuality = 'high'; x.drawImage(canvas, 0, 0, SIZE, SIZE); return out.toDataURL('image/webp', 0.86);
 }
-await document.fonts.load('700 40px Poppins', '1B');
+await document.fonts.load('800 40px "Archivo Variable"', '1B');
 (window as never as { icons: unknown }).icons = { names: Object.keys(ICONS), draw };

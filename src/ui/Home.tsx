@@ -38,13 +38,13 @@ function journey() {
   const quoted = before.requirements.filter((r) => r.status === 'Confirmed' && r.evidence);
   return { before, after: analyse(next), proof: quoted.at(-1)!, clash: before.collisions[0], agreed: next.changes[0] };
 }
-interface Step { verb: string; name: string; icon: string; live: ReactNode; helpers: [string, string][] }
+interface Step { verb: string; name: string; icon: string; live: ReactNode }
 const steps = ({ before, after, proof, clash, agreed }: ReturnType<typeof journey>): Step[] => [
-  { verb: 'Read', name: 'Evidence File', icon: 'evidence', live: <><q>{proof.evidence!.quote}</q><StatusTag status={proof.status} /></>, helpers: [['Vague words', 'vague'], ['Categories', 'category'], ['Second look', 'second']] },
-  { verb: 'Check', name: 'Collision Detector', icon: 'collision', live: <><b>{clash.a.evidence.quote}</b><i className="split" aria-hidden="true" /><b>{clash.b.evidence.quote}</b></>, helpers: [['Five checkers', 'checkers'], ['Assumption Tree', 'tree'], ['Risk score', 'risk']] },
-  { verb: 'Ask', name: 'Answer-by-Number', icon: 'answer', live: <b>{SAMPLE_REPLY}</b>, helpers: [['Shortest Path', 'path'], ['Client answer link', 'link'], ['English and Hindi', 'language']] },
-  { verb: 'Approve', name: 'Decision Ledger', icon: 'ledger', live: <><b>{t(agreed.after)}</b><em>{t('Approved')}</em></>, helpers: [['Scope Creep Meter', 'creep'], ['Version Compare', 'compare'], ['Completeness score', 'completeness']] },
-  { verb: 'Start', name: 'Start Gate', icon: 'gate', live: <><s>{t(before.gate.verdict)}</s><strong>{t(after.gate.verdict)}</strong></>, helpers: [['Assumption Guard', 'guard'], ['Done Test', 'done'], ['Who Owes What', 'owes']] },
+  { verb: 'Read', name: 'Evidence File', icon: 'evidence', live: <><q>{proof.evidence!.quote}</q><StatusTag status={proof.status} /></> },
+  { verb: 'Check', name: 'Collision Detector', icon: 'collision', live: <><b>{clash.a.evidence.quote}</b><i className="split" aria-hidden="true" /><b>{clash.b.evidence.quote}</b></> },
+  { verb: 'Ask', name: 'Answer-by-Number', icon: 'answer', live: <b>{SAMPLE_REPLY}</b> },
+  { verb: 'Approve', name: 'Decision Ledger', icon: 'ledger', live: <><b>{t(agreed.after)}</b><em>{t('Approved')}</em></> },
+  { verb: 'Start', name: 'Start Gate', icon: 'gate', live: <><s>{t(before.gate.verdict)}</s><strong>{t(after.gate.verdict)}</strong></> },
 ];
 
 /** A box lifts off the page and leans towards the mouse or finger. */
@@ -79,7 +79,7 @@ export function Home() {
     const lost = (e: Event) => { e.preventDefault(); setTier('off'); };
     c.addEventListener('webglcontextlost', lost);
     /* The 3D code loads after the words are on screen. */
-    Promise.all([import('../scene/film'), document.fonts?.load('700 40px Poppins').catch(() => null)]).then(([m]) => {
+    Promise.all([import('../scene/film'), document.fonts?.load('800 40px "Archivo Variable"').catch(() => null)]).then(([m]) => {
       if (gone) return;
       try { film.current = m.createFilm(c, tier, () => setTier((v) => (v === 'high' ? 'medium' : 'low'))); film.current.setProgress(progress().shot); setReady(true); (window as never as { __film?: Film }).__film = film.current; } catch { setTier('off'); }
     }).catch(() => !gone && setTier('off'));
@@ -126,7 +126,6 @@ export function Home() {
           <ol className="line">{path.map((x, i) => (
             <li key={x.name} className="stage" style={{ '--n': i } as CSSProperties}>
               <a href={`#workspace/${x.icon}`} className="lift" {...LIFT}><span className="verb"><i>{i + 1}</i>{t(x.verb)}</span><span className="float"><img src={`./icons/${x.icon}.webp`} alt="" width={384} height={384} loading="lazy" decoding="async" draggable={false} /></span><h3>{t(x.name)}</h3><span className="live">{x.live}</span></a>
-              <ul className="helpers">{x.helpers.map(([name, id]) => <li key={id}><a href={`#workspace/${id}`}>{t(name)}</a></li>)}</ul>
             </li>))}</ol>
         </section>
         <section className="ways">

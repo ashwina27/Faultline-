@@ -34,7 +34,7 @@ The team supplied the idea, the feature list, the Round 1 abstract, the black an
 ### Other significant tools
 
 - App: React, TypeScript, Vite and three.js.
-- Font: Poppins, for English and Hindi, SIL Open Font License.
+- Fonts: Archivo and Martian Mono, with Noto Sans Devanagari for Hindi. All three use the SIL Open Font License.
 - Tests: Vitest, Playwright and tsx.
 - Hosting: GitHub, with Vercel planned for deployment.
 

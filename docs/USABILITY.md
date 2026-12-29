@@ -18,7 +18,7 @@ Goal: a first-time user can go from a client message to a clear start decision w
 These are software checks, not user feedback.
 
 - The whole path works: paste, review, ask, answer, approve, start and export.
-- All 20 feature links on the home page open the right part.
+- The five boxes on the home page, and every feature address, open the right part.
 - Pages do not scroll sideways on a phone-sized screen.
 - The home page works without 3D graphics.
 

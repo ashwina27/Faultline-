@@ -46,7 +46,7 @@ Add these to the end of the site address. From the "later roadmap" we also built
 
 ## What it does
 
-The home page opens with a short 3D film. Then one sample request goes through five connected steps: Read (Evidence File), Check (Collision Detector), Ask (Answer-by-Number), Approve (Decision Ledger) and Start (Start Gate). Each step also links to three smaller features. Every feature has its own address, such as `#workspace/tree`.
+The home page opens with a short 3D film. Then one sample request goes through five connected steps: Read (Evidence File), Check (Collision Detector), Ask (Answer-by-Number), Approve (Decision Ledger) and Start (Start Gate). Each box opens its part of the workspace, and the other features are inside the workspace. Every feature has its own address, such as `#workspace/tree`.
 
 | Feature | Where |
 | --- | --- |
@@ -97,4 +97,4 @@ The code, tests, training sentences, sample requests and documents in this repos
 
 ## Built with
 
-React, TypeScript, Vite, three.js and the Poppins typeface (SIL Open Font License). Tests use Vitest and Playwright.
+React, TypeScript, Vite, three.js and the typefaces Archivo, Martian Mono and Noto Sans Devanagari (SIL Open Font License). Tests use Vitest and Playwright.
