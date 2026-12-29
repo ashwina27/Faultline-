@@ -12,21 +12,30 @@ import { Ask } from './panels/Ask';
 import { Update } from './panels/Update';
 import { Start } from './panels/Start';
 import { Compare } from './panels/Compare';
+import { addReply } from '../engine/replies';
+import { PLACES, SAMPLE, SAMPLE_REPLY } from './places';
+import type { Tab } from './places';
+export type { Tab };
 
 export interface PanelProps { session: Session; a: Analysis; change: (s: Session) => void; pick: (id: string | null) => void; picked: string | null; go: (t: Tab) => void }
-const TABS = [['review', 'Review'], ['brief', 'Brief'], ['ask', 'Ask'], ['update', 'Update'], ['start', 'Start check'], ['compare', 'Compare']] as const;
-export type Tab = (typeof TABS)[number][0];
+const TABS: [Tab, string][] = [['review', 'Review'], ['brief', 'Brief'], ['ask', 'Ask'], ['update', 'Update'], ['start', 'Start check'], ['compare', 'Compare']];
 
-export function Workspace() {
+export function Workspace({ feature }: { feature?: string }) {
   const store = useStore();
   const [undo, setUndo] = useState<{ text: string; session: Session } | null>(null);
   const timer = useRef(0);
   const forget = (s: Session, text: string) => { store.remove(s.id); setUndo({ text, session: s }); clearTimeout(timer.current); timer.current = window.setTimeout(() => setUndo(null), 9000); };
   useEffect(() => () => clearTimeout(timer.current), []);
+  /* A feature link needs a request to show. Without one it opens the sample, with a reply waiting for approval. */
+  useEffect(() => {
+    if (!feature || !PLACES[feature] || store.session) return;
+    const old = store.list.find((s) => s.request === SAMPLE);
+    if (old) store.open(old.id); else store.add(addReply({ ...syncNumbers(newSession(SAMPLE)), title: t('Sample project') }, `${SAMPLE_REPLY}. We also want a photo gallery.`));
+  }, [feature]);
   return (
     <div className="work">
       {!store.saved && <p className="warn" role="alert">{t('This browser is blocking storage or is full, so this work will be lost when you close the tab. Export the brief to keep it.')}</p>}
-      {store.session ? <Open key={store.session.id} session={store.session} list={store.list} change={store.update} close={() => store.open(null)} clear={() => forget(store.session!, t('Analysis cleared.'))} />
+      {store.session ? <Open key={store.session.id} feature={feature} session={store.session} list={store.list} change={store.update} close={() => store.open(null)} clear={() => forget(store.session!, t('Analysis cleared.'))} />
         : <Paste list={store.list} start={(t) => store.add(syncNumbers(newSession(t)))} open={store.open} remove={(s) => forget(s, t('Saved analysis deleted.'))} />}
       <div className="toast-area" role="status">{undo && <div className="toast">{undo.text}<button type="button" onClick={() => { store.add(undo.session); setUndo(null); }}>{t('Undo')}</button></div>}</div>
     </div>
@@ -62,7 +71,7 @@ function Paste({ list, start, open, remove }: { list: Session[]; start: (t: stri
   );
 }
 
-function Open({ session, list, change, close, clear }: { session: Session; list: Session[]; change: (s: Session) => void; close: () => void; clear: () => void }) {
+function Open({ feature, session, list, change, close, clear }: { feature?: string; session: Session; list: Session[]; change: (s: Session) => void; close: () => void; clear: () => void }) {
   const a = useMemo(() => analyse(session), [session]);
   const [tab, setTab] = useState<Tab>('review'), [picked, setPicked] = useState<string | null>(null), [editing, setEditing] = useState<string | null>(null), [format, setFormat] = useState('md'), [error, setError] = useState('');
   const source = useRef<HTMLDivElement>(null), tabs = useRef<HTMLDivElement>(null);
@@ -73,6 +82,17 @@ function Open({ session, list, change, close, clear }: { session: Session; list:
     ...a.vague.map((v) => { const r = a.requirements.find((x) => x.kind === 'vague' && x.key === v.key && x.evidence?.start === v.start); return { id: r?.id ?? '', start: v.start, end: v.end, kind: v.clarifiedBy ? 'q-settled' : 'q-vague', ref: r?.ref, status: r?.status }; }),
   ], [a]);
   useEffect(() => { if (picked) source.current?.querySelector('mark.on')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [picked]);
+  useEffect(() => {
+    const place = feature ? PLACES[feature] : undefined; if (!place) return;
+    setTab(place[0]); if (feature === 'risk') setPicked(a.requirements.find((r) => r.risk.level === 'High')?.id ?? null);
+    /* Two frames: one for the new step to appear, one for its size to settle. */
+    const wait = setTimeout(() => {
+      const el = document.getElementById(`at-${place[1]}`) ?? document.getElementById('panel'); if (!el) return;
+      if (el instanceof HTMLDetailsElement) el.open = true;
+      (feature === 'risk' && document.querySelector('.reqs .open') || el).scrollIntoView({ block: 'start', behavior: 'instant' }); el.classList.add('here'); if (feature === 'language') document.getElementById('msg-lang')?.focus({ preventScroll: true });
+    }, 120);
+    return () => clearTimeout(wait);
+  }, [feature]);
   const pick = (id: string | null) => setPicked(id || null);
   const go = (t: Tab) => { setTab(t); tabs.current?.scrollIntoView({ block: 'start' }); };
   const pickFromSource = (id: string) => { if (!id) return; setPicked(id); setTab('review'); requestAnimationFrame(() => document.getElementById(`req-${id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })); };

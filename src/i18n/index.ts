@@ -30,7 +30,7 @@ export const has = (lang: Lang) => lang === 'en' || !!packs[lang];
 
 export async function need(lang: Lang): Promise<void> {
   if (has(lang)) return;
-  const [m] = await Promise.all([import('./hi'), import('@fontsource-variable/noto-sans-devanagari/index.css')]);
+  const m = await import('./hi');
   packs.hi = m.hi; tell();
 }
 export async function setLang(lang: Lang): Promise<void> {

@@ -21,7 +21,7 @@ npm run dev        # http://localhost:5173
 | `npm run preview` | Serves the build at http://localhost:4173 |
 | `npm test` | Engine, feature, model and translation tests |
 | `npm run test:e2e` | Browser tests on the build. Run `npm run build` first. Needs Google Chrome, or set `CHROME_PATH`, or `CDP_URL` for a Chrome that is already running |
-| `npm run icons` | Draws the 3D feature icons again from `scripts/icons/draw.ts`. Needs Google Chrome |
+| `npm run icons` | Draws the five 3D feature icons again from `scripts/icons/draw.ts`. Needs Google Chrome |
 | `npm run train` | Trains the three small models again from `data/requirements.txt` |
 
 ## Put it online
@@ -31,6 +31,8 @@ npm run dev        # http://localhost:5173
 **Anywhere else:** upload the contents of `dist/`. Paths are relative and pages use `#` links, so no redirect rules are needed.
 
 ## What it does
+
+The home page takes one sample request through the five main steps: Evidence File, Collision Detector, Answer-by-Number, Decision Ledger and Start Gate. Each feature there links to its own place in the workspace, such as `#workspace/tree`.
 
 | Feature | Where |
 | --- | --- |
@@ -81,4 +83,4 @@ The code, tests, training sentences, sample requests and documents in this repos
 
 ## Built with
 
-React, TypeScript, Vite, three.js, Archivo, Martian Mono and Noto Sans Devanagari (all SIL Open Font License). Tests use Vitest and Playwright.
+React, TypeScript, Vite, three.js and the Poppins typeface (SIL Open Font License). Tests use Vitest and Playwright.

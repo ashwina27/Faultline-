@@ -4,9 +4,11 @@ import type { Film } from '../scene/film';
 import { detectTier, savedTier, saveTier } from '../scene/quality';
 import type { Tier } from '../scene/quality';
 import { analyse, analyseText, newSession, syncNumbers } from '../engine/analyse';
+import { addReply, decide } from '../engine/replies';
 import { SAMPLES } from '../engine/samples';
 import type { CheckerName } from '../engine/types';
-import { Poster } from './kit';
+import { Poster, StatusTag } from './kit';
+import { SAMPLE, SAMPLE_REPLY } from './places';
 import { t } from '../i18n';
 
 const LINE = SAMPLES[0].text;
@@ -29,21 +31,32 @@ const chapters = ({ a, first, answer }: ReturnType<typeof demo>): Chapter[] => [
   { id: 'gate', shot: 13, name: 'Start Gate', title: 'Then you know if you can start.', buttons: true, panel: <p className="p-judge"><strong>{t(a.gate.verdict)}</strong><span>{t('Completeness: {n} of 100', { n: a.completeness.total })}</span></p> },
 ];
 
-const STEPS = ['Paste', 'Extract and label', 'Review', 'Ask', 'Update', 'Start check'];
-/** Every feature with its 3D icon. The first ten are the signature features. */
-const BIG: [string, string][] = [['Evidence File', 'evidence'], ['Collision Detector', 'collision'], ['Assumption Tree', 'tree'], ['Answer-by-Number', 'answer'], ['Start Gate', 'gate'], ['Five Checkers and a Judge', 'checkers'], ['Decision Ledger', 'ledger'], ['Assumption Guard', 'guard'], ['Who Owes What', 'owes'], ['Done Test', 'done']];
-const MORE: [string, string][] = [['English and Hindi', 'tongues'], ['Client answer link', 'link'], ['Shortest Path to Start', 'path'], ['Scope Creep Meter', 'creep'], ['Second look', 'second'], ['Version Compare', 'compare'], ['WhatsApp and email', 'envelope'], ['Agreement Sheet', 'agreement'], ['Vague words', 'vague'], ['Completeness score', 'completeness'], ['Risk score', 'risk'], ['Client Review Sheet', 'sheet'], ['Project brief', 'brief'], ['Change note', 'change'], ['Message tone', 'tone'], ['Export', 'export']];
+/** One sample request goes through the whole product. Every value on the way comes from the engine. */
+function journey() {
+  const time = '1970-01-01T00:00:00.000Z', s = syncNumbers(newSession(SAMPLE, time)), before = analyse(s);
+  let next = addReply(s, SAMPLE_REPLY, time); for (const c of next.changes) next = decide(next, c.id, 'approved', time);
+  const quoted = before.requirements.filter((r) => r.status === 'Confirmed' && r.evidence);
+  return { before, after: analyse(next), proof: quoted.at(-1)!, clash: before.collisions[0], agreed: next.changes[0] };
+}
+interface Step { verb: string; name: string; icon: string; line: string; live: ReactNode; helpers: [string, string][] }
+const steps = ({ before, after, proof, clash, agreed }: ReturnType<typeof journey>): Step[] => [
+  { verb: 'Read', name: 'Evidence File', icon: 'evidence', line: 'Proves each point with the client’s own words.', live: <><q>{proof.evidence!.quote}</q><StatusTag status={proof.status} /></>, helpers: [['Vague words', 'vague'], ['Second look', 'second'], ['Completeness score', 'completeness']] },
+  { verb: 'Check', name: 'Collision Detector', icon: 'collision', line: 'Catches points that disagree.', live: <><b>{clash.a.evidence.quote}</b><i className="split" aria-hidden="true" /><b>{clash.b.evidence.quote}</b></>, helpers: [['Five Checkers and a Judge', 'checkers'], ['Assumption Tree', 'tree'], ['Risk score', 'risk']] },
+  { verb: 'Ask', name: 'Answer-by-Number', icon: 'answer', line: 'The client answers in one line.', live: <b>{SAMPLE_REPLY}</b>, helpers: [['Shortest Path to Start', 'path'], ['Client answer link', 'link'], ['English and Hindi', 'language']] },
+  { verb: 'Approve', name: 'Decision Ledger', icon: 'ledger', line: 'Nothing changes until you approve it.', live: <><b>{t(agreed.after)}</b><em>{t('Approved')}</em></>, helpers: [['Scope Creep Meter', 'creep'], ['Change note', 'change'], ['Version Compare', 'compare']] },
+  { verb: 'Start', name: 'Start Gate', icon: 'gate', line: 'Says yes only when nothing blocks the work.', live: <><s>{t(before.gate.verdict)}</s><strong>{t(after.gate.verdict)}</strong></>, helpers: [['Assumption Guard', 'guard'], ['Done Test', 'done'], ['Who Owes What', 'owes']] },
+];
+
 /** A box lifts off the page and leans towards the mouse or finger. */
 const lean = (e: PointerEvent<HTMLElement>) => { const el = e.currentTarget, b = (el.parentElement ?? el).getBoundingClientRect(), at = (v: number) => Math.min(0.5, Math.max(-0.5, v - 0.5)); el.classList.add('up'); el.style.setProperty('--ry', `${at((e.clientX - b.left) / b.width) * 26}deg`); el.style.setProperty('--rx', `${at((e.clientY - b.top) / b.height) * -24}deg`); };
 const rest = (e: PointerEvent<HTMLElement>) => { const el = e.currentTarget; el.classList.remove('up'); el.style.removeProperty('--ry'); el.style.removeProperty('--rx'); };
 const LIFT = { onPointerDown: lean, onPointerMove: lean, onPointerLeave: rest, onPointerCancel: rest };
-const Icons = ({ items, className }: { items: [string, string][]; className: string }) => <ul className={`icons ${className}`}>{items.map(([name, file], i) => <li key={file} style={{ '--d': `${-((i * 1.7) % 6)}s` } as CSSProperties}><a href="#workspace" className="lift" {...LIFT}><span className="float"><img src={`./icons/${file}.webp`} alt="" width={384} height={384} loading="lazy" decoding="async" draggable={false} /></span><b>{t(name)}</b></a></li>)}</ul>;
 
 export function Home() {
   const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<HTMLDivElement>(null), film = useRef<Film | null>(null);
   const [tier, setTier] = useState<Tier>(() => savedTier() ?? detectTier());
   const [ready, setReady] = useState(false), [at, setAt] = useState(0);
-  const d = useMemo(demo, []), list = chapters(d);
+  const d = useMemo(demo, []), trip = useMemo(journey, []), path = steps(trip), list = chapters(d);
   const shots = useRef<number[]>([]); shots.current = list.map((c) => c.shot);
 
   /** Where the camera is, from the chapters above and below the middle of the window. */
@@ -66,7 +79,7 @@ export function Home() {
     const lost = (e: Event) => { e.preventDefault(); setTier('off'); };
     c.addEventListener('webglcontextlost', lost);
     /* The 3D code loads after the words are on screen. */
-    Promise.all([import('../scene/film'), document.fonts?.load('800 40px "Archivo Variable"').catch(() => null)]).then(([m]) => {
+    Promise.all([import('../scene/film'), document.fonts?.load('700 40px Poppins').catch(() => null)]).then(([m]) => {
       if (gone) return;
       try { film.current = m.createFilm(c, tier, () => setTier((v) => (v === 'high' ? 'medium' : 'low'))); film.current.setProgress(progress().shot); setReady(true); (window as never as { __film?: Film }).__film = film.current; } catch { setTier('off'); }
     }).catch(() => !gone && setTier('off'));
@@ -108,10 +121,13 @@ export function Home() {
 
       <div className="after">
         <section className="feats" id="features">
-          <h2>{t('What Faultline does for you')}</h2>
-          <Icons items={BIG} className="big-icons" />
-          <Icons items={MORE} className="small-icons" />
-          <ol className="flow">{STEPS.map((x) => <li key={x}>{t(x)}</li>)}</ol>
+          <h2>{t('One message in. A clear start out.')}</h2>
+          <blockquote className="sample"><small>{t('Sample request')}</small>{SAMPLE}</blockquote>
+          <ol className="line">{path.map((x, i) => (
+            <li key={x.name} className="stage" style={{ '--n': i } as CSSProperties}>
+              <a href={`#workspace/${x.icon}`} className="lift" {...LIFT}><span className="verb"><i>{i + 1}</i>{t(x.verb)}</span><span className="float"><img src={`./icons/${x.icon}.webp`} alt="" width={384} height={384} loading="lazy" decoding="async" draggable={false} /></span><h3>{t(x.name)}</h3><p>{t(x.line)}</p><span className="live">{x.live}</span></a>
+              <ul className="helpers">{x.helpers.map(([name, id]) => <li key={id}><a href={`#workspace/${id}`}>{t(name)}</a></li>)}</ul>
+            </li>))}</ol>
         </section>
         <section className="ways">
           {([['replay', 'Replay the Drift', 'Watch a plan change.'], ['crack', 'Try to Crack It', 'Reword it and compare.'], ['scorecard', 'Scorecard', 'Live test results.']] as const).map(([id, name, text]) => <div key={id} className="stage"><a href={`#${id}`} className="lift" {...LIFT}><h3>{t(name)}</h3><p>{t(text)}</p></a></div>)}

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
-const DISPLAY = '"Archivo Variable", Archivo, "Arial Narrow", Arial, sans-serif';
-const MONO = '"Martian Mono Variable", ui-monospace, Menlo, monospace';
+const DISPLAY = 'Poppins, Arial, sans-serif';
+const MONO = 'Poppins, Arial, sans-serif';
 
 function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement('canvas'); c.width = w; c.height = h;

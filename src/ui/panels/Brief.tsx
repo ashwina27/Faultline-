@@ -31,7 +31,7 @@ export function Brief({ session, a, change }: PanelProps) {
             <Add label={t('Add to {x}', { x: t(s.title) })} add={(text) => setBrief({ added: [...b.added, { id: newId('u'), section: s.id, text }] })} />
           </section>))}</div>
       </Section>
-      <Fold title={t('Done Test')} count={all.length ? t('{n} of {m} done', { n: ticked, m: all.length }) : 0} note={all.length ? undefined : t('A checklist appears here once a deliverable is confirmed.')} actions={all.length ? <CopyButton text={() => groups.map((g) => `${t(g.title)}\n${g.tests.map((x) => `[${x.checked ? 'x' : ' '}] ${text(x)}`).join('\n')}`).join('\n\n')}>{t('Copy checklist')}</CopyButton> : undefined}>
+      <Fold id="at-done" title={t('Done Test')} count={all.length ? t('{n} of {m} done', { n: ticked, m: all.length }) : 0} note={all.length ? undefined : t('A checklist appears here once a deliverable is confirmed.')} actions={all.length ? <CopyButton text={() => groups.map((g) => `${t(g.title)}\n${g.tests.map((x) => `[${x.checked ? 'x' : ' '}] ${text(x)}`).join('\n')}`).join('\n\n')}>{t('Copy checklist')}</CopyButton> : undefined}>
         <div className="done">{groups.map((g) => (
           <section key={g.id}><h3>{t(g.title)}</h3>{g.quote && <p className="from">{t('Client')}: “{g.quote}”</p>}
             <ul>{g.tests.map((c) => <li key={c.id}><input type="checkbox" id={`t-${c.id}`} checked={c.checked} aria-label={t('Done: {x}', { x: text(c) })} onChange={(e) => setDone({ checked: { ...d.checked, [c.id]: e.target.checked } })} />
@@ -41,7 +41,7 @@ export function Brief({ session, a, change }: PanelProps) {
             <Add label={t('Add a test for {x}', { x: t(g.title) })} add={(text) => setDone({ added: [...d.added, { id: newId('t'), group: g.id, text }] })} /></section>))}
           {!groups.length && <Add label={t('Add your own check')} add={(text) => setDone({ added: [...d.added, { id: newId('t'), group: 'own', text }] })} />}</div>
       </Fold>
-      <Fold title={t('Who Owes What')} count={a.owners.Client.length + a.owners.Builder.length + a.owners.Unassigned.length}>
+      <Fold id="at-owes" title={t('Who Owes What')} count={a.owners.Client.length + a.owners.Builder.length + a.owners.Unassigned.length}>
         <div className="owes">{(['Client', 'Builder', 'Unassigned'] as const).map((o) => <section key={o} className={`o-${o.toLowerCase()}`}><h3>{t(o)}</h3><ul>{a.owners[o].map((x) => <li key={x.id}>{t(x.text)}{x.quote && <q>{x.quote}</q>}</li>)}{!a.owners[o].length && <li className="none">{t(o === 'Unassigned' ? 'Everything has an owner.' : 'Nothing agreed yet.')}</li>}</ul></section>)}</div>
       </Fold>
       <Fold title={t('Agreement Sheet')} actions={<button type="button" className="btn small" onClick={() => window.print()}>{t('Print or save as PDF')}</button>}>

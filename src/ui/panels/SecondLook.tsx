@@ -9,7 +9,7 @@ export function SecondLook({ a }: { a: Analysis }) {
   const found = useMemo(() => secondLook(a), [a]);
   if (!found.length) return null;
   return (
-    <Fold title={t('Second look')} count={found.length} note={t('Suggestions from the trained models. Please review.')}>
+    <Fold id="at-second" title={t('Second look')} count={found.length} note={t('Suggestions from the trained models. Please review.')}>
       <ul className="clashes">{found.map((f) => <li key={f.start}><h3>“{f.quote}”</h3><p>{t(WHY[f.kind])} {t('Model confidence: {n}%.', { n: Math.round(f.confidence * 100) })}</p></li>)}</ul>
     </Fold>
   );

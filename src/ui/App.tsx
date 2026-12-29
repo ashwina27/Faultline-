@@ -12,15 +12,17 @@ const Answer = lazy(() => import('./Answer').then((m) => ({ default: m.Answer })
 
 const PAGES = [['replay', 'Replay the Drift'], ['crack', 'Try to Crack It'], ['scorecard', 'Scorecard']] as const;
 type Page = 'home' | 'workspace' | 'answer' | (typeof PAGES)[number][0];
-const read = (): Page => { const h = location.hash.slice(1); return h.startsWith(PREFIX) ? 'answer' : h === 'workspace' || PAGES.some(([p]) => p === h) ? (h as Page) : 'home'; };
+const read = (): Page => { const h = location.hash.slice(1); return h.startsWith(PREFIX) ? 'answer' : h.split('/')[0] === 'workspace' ? 'workspace' : PAGES.some(([p]) => p === h) ? (h as Page) : 'home'; };
+const place = () => { const [p, id] = location.hash.slice(1).split('/'); return p === 'workspace' ? id : undefined; };
 const TITLES: Record<Page, string> = { home: 'Requirements review', workspace: 'Workspace', answer: 'Project questions', replay: 'Replay the Drift', crack: 'Try to Crack It', scorecard: 'Scorecard' };
 
 export function App() {
   const lang = useLang();
   const [page, setPage] = useState<Page>(read);
+  const [feature, setFeature] = useState(place);
   const [menu, setMenu] = useState(false);
   const main = useRef<HTMLElement>(null), first = useRef(true);
-  useEffect(() => { const f = () => { setPage(read()); setMenu(false); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
+  useEffect(() => { const f = () => { setPage(read()); setFeature(place()); setMenu(false); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
   useEffect(() => { document.title = `${t(TITLES[page])} · Faultline`; }, [page, lang]);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
@@ -46,7 +48,7 @@ export function App() {
       <main id="main" ref={main} tabIndex={-1} className={page === 'home' ? '' : 'page'}>
         {page === 'home' ? <Home /> : (
           <Suspense fallback={<p className="loading" role="status">{t('Loading…')}</p>}>
-            {page === 'workspace' && <Workspace />}{page === 'replay' && <Replay />}{page === 'crack' && <Crack />}{page === 'scorecard' && <Scorecard />}
+            {page === 'workspace' && <Workspace feature={feature} />}{page === 'replay' && <Replay />}{page === 'crack' && <Crack />}{page === 'scorecard' && <Scorecard />}
           </Suspense>
         )}
       </main>

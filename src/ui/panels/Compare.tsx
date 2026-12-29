@@ -19,7 +19,7 @@ export function Compare({ session, a, list }: PanelProps & { list: Session[] }) 
   const c = useMemo(() => compareVersions(base, a), [base, a]);
   const rows: [string, number, number, boolean][] = [['Completeness', ...c.score, true], ['Open points', ...c.open, false], ['Vague words still open', ...c.vague, false]];
   return (
-    <Section title={t('Version Compare')} actions={<label className="pickver">{t('Compare with')} <select id="compare-with" value={pick} onChange={(e) => setPick(e.target.value)}>
+    <Section id="at-compare" title={t('Version Compare')} actions={<label className="pickver">{t('Compare with')} <select id="compare-with" value={pick} onChange={(e) => setPick(e.target.value)}>
       <option value="first">{t('The request before any reply')}</option>{session.previous && <option value="previous">{t('The request before my last edit')}</option>}{others.map((s) => <option key={s.id} value={s.id}>{s.title || s.request.replace(/\s+/g, ' ').slice(0, 50)}</option>)}</select></label>}>
       <div className="vs"><ul>{rows.map(([name, x, y, up]) => <li key={name}><span>{t(name)}</span><b>{x}</b><i aria-hidden="true">→</i><b className={x === y ? '' : (y > x) === up ? 'better' : 'worse'}>{y}</b></li>)}</ul>
         <p>{t('Start check')}: {t(c.ready[0] ? 'READY TO START' : 'NOT YET')} → <b>{t(c.ready[1] ? 'READY TO START' : 'NOT YET')}</b></p></div>

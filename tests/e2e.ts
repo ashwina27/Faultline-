@@ -174,9 +174,20 @@ test('closed parts start closed, open with a click and stay open after a change'
   const clash = page.locator('.fold', { has: page.locator('.clashes') }).first(); await clash.locator('summary').first().click(); assert.ok(await clash.locator('.versus').first().isVisible());
   await page.fill('#title', 'Still open'); assert.equal(await page.locator('.fold[open]').count(), 1);
 });
-test('home: every feature has a name and a 3D icon that loads', async ({ page, url }) => {
-  await page.goto(url); assert.equal(await page.locator('.icons li').count(), 26); assert.equal(new Set(await page.locator('.icons b').allInnerTexts()).size, 26); await page.locator('.small-icons').scrollIntoViewIfNeeded();
-  await page.evaluate(() => document.querySelectorAll<HTMLImageElement>('.icons img').forEach((i) => { i.loading = 'eager'; })); await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('.icons img')].every((i) => i.complete && i.naturalWidth === 384));
+test('home: five connected steps show live results and their icons load', async ({ page, url }) => {
+  await page.goto(url); const steps = page.locator('.line > li'); assert.equal(await steps.count(), 5); assert.equal(await page.locator('.helpers li').count(), 15); const sample = await page.locator('.sample').innerText();
+  assert.ok(sample.includes(await steps.nth(0).locator('.live q').innerText())); for (const q of await steps.nth(1).locator('.live b').allInnerTexts()) assert.ok(sample.includes(q)); assert.equal(await steps.nth(4).locator('.live s').innerText(), 'NOT YET'); assert.equal(await steps.nth(4).locator('.live strong').innerText(), 'READY TO START');
+  await page.evaluate(() => document.querySelectorAll<HTMLImageElement>('.line img').forEach((i) => { i.loading = 'eager'; })); await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('.line img')].every((i) => i.complete && i.naturalWidth === 384));
+});
+
+test('every feature on the home page opens its own working part', async ({ page, url }) => {
+  await page.goto(url); const links = await page.locator('.line a[href^="#workspace/"]').evaluateAll((els) => els.map((e) => e.getAttribute('href')!)); assert.equal(links.length, 20); assert.equal(new Set(links).size, 20);
+  const parts = new Set<string>();
+  for (const href of links) {
+    await page.goto(`${url}#home`); await page.locator(`.line a[href="${href}"]`).click(); const here = page.locator('.here'); await here.waitFor(); assert.ok(await here.isVisible(), href);
+    parts.add(`${await page.locator('.tabs [aria-selected=true]').getAttribute('id')} ${await here.getAttribute('id')}`); const top = (await here.boundingBox())!.y; assert.ok(top < 700, `${href} is off the screen at ${top}`); assert.equal(await page.locator('details.here:not([open])').count(), 0);
+  }
+  assert.ok(parts.size >= 17, `${parts.size} places`); assert.equal(await page.locator('.summary').count(), 1); await page.goto(`${url}#workspace`); await page.getByRole('button', { name: 'New request' }).click(); assert.equal(await page.locator('.saved li').count(), 1);
 });
 
 /* Round 2 features */
@@ -226,9 +237,9 @@ test('Agreement Sheet is the only thing on the printed page', async (c) => {
   await page.getByRole('button', { name: 'Print or save as PDF' }).click(); await page.waitForFunction(() => (window as never as { __printed?: string }).__printed); assert.match(await page.evaluate(() => (window as never as { __printed: string }).__printed), /Online store/);
 });
 test('boxes lift and lean in 3D under the normal pointer, then settle, and still open', async ({ page, url }) => {
-  await page.goto(url); const box = page.locator('.icons a').first(); await box.scrollIntoViewIfNeeded(); const flat = () => box.evaluate((e) => getComputedStyle(e).transform), lies = await flat(); await box.hover({ position: { x: 20, y: 20 } });
+  await page.goto(url); const box = page.locator('.line a').first(); await box.scrollIntoViewIfNeeded(); const flat = () => box.evaluate((e) => getComputedStyle(e).transform), lies = await flat(); await box.hover({ position: { x: 20, y: 20 } });
   assert.ok(await box.evaluate((e) => e.classList.contains('up'))); assert.match(await flat(), /matrix3d/); assert.notEqual(await flat(), lies); assert.equal(await box.evaluate((e) => getComputedStyle(e).cursor), 'pointer');
-  await page.mouse.move(2, 200); await page.locator('.icons .up').waitFor({ state: 'detached' }); await box.click(); assert.equal(new URL(page.url()).hash, '#workspace');
+  await page.mouse.move(2, 200); await page.locator('.line .up').waitFor({ state: 'detached' }); await box.click(); assert.equal(new URL(page.url()).hash, '#workspace/evidence');
 });
 
 /* Other pages */

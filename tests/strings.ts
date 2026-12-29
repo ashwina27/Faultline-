@@ -14,7 +14,7 @@ import { CATEGORIES } from '../src/engine/types';
 import type { OptionDef } from '../src/engine/catalog';
 import type { Session } from '../src/engine/types';
 
-const NOT_WORDS = /^(?:Enter|Escape|ArrowRight|ArrowLeft|English|Archivo|X|[A-Z]\)?|Faultline)$|^(?:\d+px|http|M\d)|^ (?:Please launch|We |It must|The )/;
+const NOT_WORDS = /^(?:Enter|Escape|ArrowRight|ArrowLeft|English|Poppins|X|[A-Z]\)?|Faultline)$|^(?:\d+px|http|M\d)|^ (?:Please launch|We |It must|The )|^We need a modern/;
 
 export function interfaceStrings(): string[] {
   const out = new Set<string>(), root = new URL('../src/ui/', import.meta.url);

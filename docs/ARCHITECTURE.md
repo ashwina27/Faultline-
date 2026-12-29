@@ -6,7 +6,7 @@ src/state    Saves sessions in localStorage and checks them on load.
 src/ui       React pages and panels.
 src/i18n     Hindi text and the translator. English is the source.
 src/scene    three.js film for the home page, loaded after the words.
-scripts      Model training, and the 3D feature icons.
+scripts      Model training, and the five 3D feature icons.
 data         Training sentences.
 tests        Engine, features, models, translation (*.test.ts) and browser (e2e.ts).
 ```
@@ -45,9 +45,13 @@ tests        Engine, features, models, translation (*.test.ts) and browser (e2e.
 - **Scope Creep Meter** (`creep.ts`) lists approved and waiting changes that came after the first message. It multiplies the hours and the rate a person typed. It never estimates.
 - **Version Compare** (`compare.ts`) matches points by the decision they speak to, and lists what was added, removed or changed.
 
+## Feature links
+
+`places.ts` in `src/ui` maps links such as `#workspace/tree` to a workspace tab and section. With no request open, a feature link opens a sample request with a client reply waiting for approval.
+
 ## Languages
 
-The English phrase is the key. `hi.ts` holds one line for each phrase, and patterns for sentences the engine builds. An unknown phrase stays in English. The client's words are never translated. `tests/i18n.test.ts` fails when a phrase has no Hindi line. The Hindi text and font load only when they are needed.
+The English phrase is the key. `hi.ts` holds one line for each phrase, and patterns for sentences the engine builds. An unknown phrase stays in English. The client's words are never translated. `tests/i18n.test.ts` fails when a phrase has no Hindi line. The Hindi text loads only when it is needed.
 
 ## Safety
 

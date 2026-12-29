@@ -12,7 +12,7 @@ export function Start({ session, a, change, go }: PanelProps) {
   const [text, setText] = useState(''), [found, setFound] = useState<GuardFinding[] | null>(null), [error, setError] = useState('');
   return (
     <>
-      <Section title={t('Start Gate')}>
+      <Section id="at-gate" title={t('Start Gate')}>
         <div className={`gate ${a.gate.ready ? 'yes' : 'no'}`}><strong>{t(a.gate.verdict)}</strong>
           <div>{a.gate.reasons.length > 0 && <><h3>{t('Still blocking')}</h3><ul>{a.gate.reasons.map((r) => <li key={r.key}>{t(r.text)}</li>)}</ul></>}<h3>{t('Settled')}</h3>{a.gate.passed.length ? <ul className="ok">{a.gate.passed.map((r) => <li key={r.key}>{t(r.text)}</li>)}</ul> : <p>{t('Nothing yet.')}</p>}</div></div>
         {!a.gate.ready && <button type="button" className="btn small" onClick={() => go('ask')}>{t('Ask the client')}</button>}
@@ -21,11 +21,11 @@ export function Start({ session, a, change, go }: PanelProps) {
             <label className="min" htmlFor="min">{t('Minimum completeness')}: {g.minCompleteness || t('off')}<input id="min" type="range" min={0} max={100} step={5} value={g.minCompleteness} onChange={(e) => set({ minCompleteness: +e.target.value })} /></label></fieldset>
           <button type="button" className="btn ghost small" onClick={() => change({ ...session, gate: defaultGate() })}>{t('Restore the default rules')}</button></details>
       </Section>
-      <Fold title={t('Five Checkers and a Judge')}>
+      <Fold id="at-checkers" title={t('Five Checkers and a Judge')}>
         <ul className="checkers">{a.checkers.map((c) => <li key={c.name} className={`k-${c.state.toLowerCase()}`}><h3>{t(c.name)}</h3><b className="kstate">{t(c.state === 'Clear' ? 'Clear' : c.state === 'Open' ? 'Open, not blocking' : 'Blocked')}</b><ul>{c.findings.map((f) => <li key={f.text}><span>{t(f.text)}</span><StatusTag status={f.status} /></li>)}</ul></li>)}
           <li className={`judge ${a.gate.ready ? 'k-clear' : 'k-blocked'}`}><h3>{t('Judge')}</h3><b className="kstate">{t(a.gate.verdict)}</b><p>{a.gate.ready ? t('No rule you switched on is failing.') : t('Failing rules: {n} of {m}.', { n: a.gate.reasons.length, m: a.gate.reasons.length + a.gate.passed.length })}</p></li></ul>
       </Fold>
-      <Fold title={t('Assumption Guard')} note={t('Finds promises in your proposal that the client never confirmed.')}>
+      <Fold id="at-guard" title={t('Assumption Guard')} note={t('Finds promises in your proposal that the client never confirmed.')}>
         <form className="reply" onSubmit={(e) => { e.preventDefault(); if (!/[\p{L}]{2}/u.test(text)) { setError(t('Paste your proposal first.')); return; } setError(''); setFound(guard(a, text.slice(0, 20000))); }}>
           <label className="sr" htmlFor="proposal">{t('Your proposal')}</label><textarea id="proposal" rows={5} maxLength={20000} value={text} placeholder={t('We will build a website with…')} onChange={(e) => { setText(e.target.value); setFound(null); }} />
           <div className="row"><button type="submit" className="btn small">{t('Check my proposal')}</button>{error && <p className="error" role="alert">{error}</p>}</div></form>

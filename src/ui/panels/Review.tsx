@@ -15,7 +15,7 @@ export function Review({ session, a, change, pick, picked, go }: PanelProps) {
   const openVague = a.vague.filter((v) => !v.clarifiedBy);
   return (
     <>
-      <Section title={t('Evidence File')} note={t('Select a point to see its words.')}>
+      <Section id="at-evidence" title={t('Evidence File')} note={t('Select a point to see its words.')}>
         <div className="filters" role="group" aria-label={t('Filter by status')}>
           {(['All', 'Confirmed', 'Unclear', 'Missing'] as const).map((s) => <button key={s} type="button" aria-pressed={status === s} onClick={() => setStatus(s)}>{t(s)} <b>{s === 'All' ? a.requirements.length : n(s)}</b></button>)}
           <label className="sr" htmlFor="cat">{t('Category')}</label>
@@ -27,22 +27,22 @@ export function Review({ session, a, change, pick, picked, go }: PanelProps) {
 
       
 
-      <Fold title={t('Vague words')} count={openVague.length}>
+      <Fold id="at-vague" title={t('Vague words')} count={openVague.length}>
         {openVague.length ? <ul className="vague">{openVague.map((v) => <li key={v.start}><h3>“{v.quote}”</h3><div><p><b>{t('It could mean')}</b>{t(v.readings[0])}</p><p><b>{t('Or it could mean')}</b>{t(v.readings[1])}</p></div></li>)}</ul> : <p className="empty">{t('No open vague words.')}</p>}
         {a.vague.some((v) => v.clarifiedBy) && <p className="hint">{t('Settled')}: {a.vague.filter((v) => v.clarifiedBy).map((v) => t('“{q}” by {who}', { q: v.quote, who: t(v.clarifiedBy!) })).join('; ')}.</p>}
       </Fold>
 
-      <Fold title={t('Collision Detector')} count={a.collisions.length}>
+      <Fold id="at-collision" title={t('Collision Detector')} count={a.collisions.length}>
         {a.collisions.length ? <ul className="clashes">{a.collisions.map((c) => (
           <li key={c.id}><h3>{t(c.title)}</h3><p>{t(c.explanation)}</p><div className="versus"><blockquote>“{c.a.evidence.quote}”</blockquote><i aria-hidden="true" /><blockquote>“{c.b.evidence.quote}”</blockquote></div><p className="ask-line"><b>{t('Neutral question')}</b>{t(c[session.tone])}</p></li>))}</ul> : <p className="empty">{t('No conflicts found.')}</p>}
         {a.collisions.length > 0 && <button type="button" className="btn ghost small" onClick={() => go('ask')}>{t('Go to the questions')}</button>}
       </Fold>
 
-      <Fold title={t('Completeness')} count={a.completeness.total} note={t('Confirmed earns full marks, Unclear earns half and Missing earns none.')}>
+      <Fold id="at-completeness" title={t('Completeness')} count={a.completeness.total} note={t('Confirmed earns full marks, Unclear earns half and Missing earns none.')}>
         <ul className="scores">{a.completeness.categories.map((c) => <li key={c.category} className={`s-${c.status.toLowerCase()}`}><div><b>{t(c.category)}</b><StatusTag status={c.status} /><span className="num">{c.earned} / {c.weight}</span></div><span className="bar" style={{ width: `${c.weight * 5}%` }}><i style={{ width: `${(c.earned / c.weight) * 100}%` }} /></span><p>{t(c.why)}</p></li>)}</ul>
       </Fold>
 
-      <Fold title={t('Assumption Tree')} count={a.tree.length} note={t('These are possible impacts, not predictions.')}>
+      <Fold id="at-tree" title={t('Assumption Tree')} count={a.tree.length} note={t('These are possible impacts, not predictions.')}>
         {a.tree.length ? <ul className="tree">{a.tree.map((n) => (
           <li key={n.key}><details open={n.risk.level === 'High'}><summary><b>{t(n.label)}</b><StatusTag status={n.status} /><RiskTag level={n.risk.level} /></summary>
             <ul>{n.impacts.map((i) => <li key={i.effect}><span className="area">{t(i.area)}</span><span>{t('Possible impact')}: {low(t(i.effect))}{stop()}</span>{i.then && <ul><li><span>{t('Which could mean')}: {low(t(i.then))}{stop()}</span></li></ul>}</li>)}

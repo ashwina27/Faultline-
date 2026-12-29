@@ -7,6 +7,14 @@ import type { Pack, Translate } from './index';
 const TEXT = `
 Loading… => खुल रहा है…
 Close => बंद करें
+Sample project => नमूना प्रोजेक्ट
+Says yes only when nothing blocks the work. => हाँ तभी कहता है जब कोई रुकावट न हो।
+Catches points that disagree. => जो बातें मेल नहीं खातीं, उन्हें पकड़ता है।
+Proves each point with the client’s own words. => हर बात को क्लाइंट के अपने शब्दों से साबित करता है।
+Check => जाँचें
+Read => पढ़ें
+Sample request => नमूना माँग
+One message in. A clear start out. => एक संदेश अंदर। साफ़ शुरुआत बाहर।
 Select a point to see its words. => किसी बात को चुनें और उसके शब्द देखें।
 Suggestions from the trained models. Please review. => प्रशिक्षित मॉडल के सुझाव। कृपया जाँच लें।
 Something else still blocks the start. => शुरुआत अब भी किसी और बात पर अटकी है।
