@@ -2,6 +2,8 @@
 
 **Live site:** https://faultline-jet.vercel.app
 
+Built for the HackTheFuture hackathon, problem statement BriefReady.
+
 Other tools summarize requests. Faultline finds where they'll crack.
 
 Paste a client's message. Faultline quotes what is confirmed, flags what is vague, lists what nobody has said, writes numbered questions to send back, and tells you whether it is safe to start. It is made for freelancers and small teams.
