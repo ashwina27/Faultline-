@@ -4,10 +4,11 @@
 src/engine   Pure TypeScript. No browser, no libraries. All decisions happen here.
 src/state    Saves sessions in localStorage and checks them on load.
 src/ui       React pages and panels.
+src/i18n     Hindi text and the translator. English is the source.
 src/scene    three.js film for the home page, loaded after the words.
 scripts      Model training.
 data         Training sentences.
-tests        engine.test.ts (engine) and e2e.ts (browser).
+tests        Engine, features, models, translation (*.test.ts) and browser (e2e.ts).
 ```
 
 ## From text to verdict
@@ -19,7 +20,8 @@ tests        engine.test.ts (engine) and e2e.ts (browser).
 5. `collisions.ts` finds contradictions and softer tensions. A contradiction moves both sides to Unclear.
 6. `catalog.ts` lists the decisions a project needs, with questions, options and possible impacts.
 7. `risk.ts` scores risk and completeness. `readiness.ts` runs the checkers and the Start Gate.
-8. `questions.ts`, `replies.ts`, `brief.ts`, `acceptance.ts`, `guard.ts` and `ledger.ts` build the outputs.
+8. `secondlook.ts` lists sentences the rules missed. Three small models take part in the whole analysis: category, finding requirements and spotting vague wording. They only suggest, and never change a status or a score.
+9. `questions.ts`, `replies.ts`, `brief.ts`, `acceptance.ts`, `guard.ts` and `ledger.ts` build the outputs.
 
 `analyse(session)` is a pure function. The session holds only the request, the replies, the proposed changes and the person's own edits, so the same session always gives the same result.
 
@@ -34,6 +36,19 @@ tests        engine.test.ts (engine) and e2e.ts (browser).
 ## Replies
 
 `replies.ts` reads numbered answers ("1A, 2: 15 January") and ordinary sentences. Each result is a proposal with a before, an after and a quote. Approving it lays the change over the first analysis, and Reopen takes it back. Question numbers are fixed once given, so an old message still matches. Text that could not be applied is listed for review.
+
+## Tools built on the analysis
+
+- **Shortest Path** (`path.ts`) answers questions one at a time on a copy of the session, with the real reply reader and engine, until the gate opens. Every score shown is the engine's own.
+- **Client answer link** (`link.ts`) packs the project name, the language and the questions after the `#` of the address. Browsers do not send that part to a server. Every field is checked when a link is opened.
+- **Client Review Sheet** (`sheet.ts`) is one HTML file with the same questions. Its security policy blocks all network access.
+- **Scope Creep Meter** (`creep.ts`) lists approved and waiting changes that came after the first message. It multiplies the hours and the rate a person typed. It never estimates.
+- **Version Compare** (`compare.ts`) matches points by the decision they speak to, and lists what was added, removed or changed.
+- **Fault Finder** (`Finder.tsx`) uses the same character offsets as the quotes, so the range it copies is the range the engine stored.
+
+## Languages
+
+The English phrase is the key. `hi.ts` holds one line for each phrase, and patterns for sentences the engine builds. An unknown phrase stays in English. The client's words are never translated. `tests/i18n.test.ts` fails when a phrase has no Hindi line. The Hindi text and font load only when they are needed.
 
 ## Safety
 

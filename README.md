@@ -19,9 +19,9 @@ npm run dev        # http://localhost:5173
 | --- | --- |
 | `npm run build` | Checks types, then builds to `dist/` |
 | `npm run preview` | Serves the build at http://localhost:4173 |
-| `npm test` | Engine tests |
-| `npm run test:e2e` | Browser tests on the build. Run `npm run build` first. Needs Google Chrome, or set `CHROME_PATH` |
-| `npm run train` | Trains the category model again from `data/requirements.txt` |
+| `npm test` | Engine, feature, model and translation tests |
+| `npm run test:e2e` | Browser tests on the build. Run `npm run build` first. Needs Google Chrome, or set `CHROME_PATH`, or `CDP_URL` for a Chrome that is already running |
+| `npm run train` | Trains the three small models again from `data/requirements.txt` |
 
 ## Put it online
 
@@ -38,29 +38,40 @@ npm run dev        # http://localhost:5173
 | Collision Detector: contradictions and tensions, with a neutral question | Workspace, Review |
 | Assumption Tree: what each open decision could affect | Workspace, Review |
 | Completeness score with visible weights | Workspace, Review |
+| Second look: sentences the rules may have missed, suggested by the trained models | Workspace, Review |
 | Editable brief, Done Test, Who Owes What | Workspace, Brief |
-| Numbered questions, friendly or formal | Workspace, Ask |
+| Agreement Sheet: one page to print. It is a summary, not a legal contract | Workspace, Brief |
+| Numbered questions, friendly or formal, in English or Hindi | Workspace, Ask |
+| Shortest Path to Start: the fewest answers that open the gate | Workspace, Ask |
+| Client answer link and Client Review Sheet: the client picks answers and copies one reply | Workspace, Ask |
+| WhatsApp and email buttons that open your own app with the message filled in | Workspace, Ask |
 | Answer-by-Number and Decision Ledger. Nothing changes until you approve it | Workspace, Update |
+| Scope Creep Meter and change note: added work, in hours and a rate you type | Workspace, Update |
+| Version Compare: what changed between two versions | Workspace, Compare |
 | Start Gate, Five Checkers and a Judge, Assumption Guard | Workspace, Start check |
 | Export to Markdown, plain text or JSON | Workspace, top right |
 | Replay the Drift: a sample project changing over four replies | Its own page |
 | Try to Crack It: two versions of a request, compared live | Its own page |
 | Scorecard: built-in checks run live, failures included | Its own page |
+| English and Hindi | Button at the top of every page |
+| Fault Finder: a pointer that reads line and character positions. Press C on a quote to copy it with its position | Button at the top, with a mouse |
 
 ## How it decides
 
 1. **No quote, no Confirmed.** A point is Confirmed only when it points at an exact range of the client's text.
-2. **Rules decide the status.** A small trained model suggests a category when the rules have none. It can never confirm anything.
+2. **Rules decide the status.** Three small trained models suggest a category, a missed requirement or vague wording. They can never confirm anything.
 3. **A person approves every change.** Client replies become proposals first.
 
-More detail: [architecture](docs/ARCHITECTURE.md) · [data and model](docs/DATA_AND_MODEL.md) · [team, tools, AI disclosure and user testing](docs/TEAM.md)
+More detail: [architecture](docs/ARCHITECTURE.md) · [data and model](docs/DATA_AND_MODEL.md) · [Round 3 plan](docs/ROADMAP.md) · [team, tools, AI disclosure and user testing](docs/TEAM.md)
 
 ## Known limits
 
-- English only. Other languages get a notice, not a real analysis.
+- Requests and replies are read in English only. The app and the client's questions can be in Hindi. A request in another language gets a notice, not a real analysis.
+- The Hindi text was written by an AI tool and has not yet been checked by a fluent reader.
+- An answer link holds the project name and the questions, which quote some of the client's words. Anyone with the link can read them. It works for other people only when the site is online.
 - The rules read common business wording. Sarcasm and exclusions that are only implied are misread. The Scorecard keeps two such failures visible.
 - Dates such as 10/06/2027 are flagged as ambiguous, not guessed.
-- The model is small and was trained on synthetic sentences. See [data and model](docs/DATA_AND_MODEL.md) for its real scores.
+- The models are small and were trained on synthetic sentences. See [data and model](docs/DATA_AND_MODEL.md) for their real scores.
 - Work is saved in one browser, up to 30 analyses. It does not sync. Clearing site data deletes it.
 - Completeness and risk are fixed-rule scores to help you decide what to ask. They do not predict how a project will go.
 
@@ -70,4 +81,4 @@ The code, tests, training sentences, sample requests and documents in this repos
 
 ## Built with
 
-React, TypeScript, Vite, three.js, Archivo and Martian Mono (both SIL Open Font License). Tests use Vitest and Playwright.
+React, TypeScript, Vite, three.js, Archivo, Martian Mono and Noto Sans Devanagari (all SIL Open Font License). Tests use Vitest and Playwright.
