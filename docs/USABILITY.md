@@ -55,20 +55,6 @@ Four people tried the website: two students and two freelancers. The team collec
 | Freelancer 1 | A client message | Liked how it pointed out missing details and suggested questions |
 | Freelancer 2 | Vague word detection, the Hindi option and Markdown export | Found them really useful |
 
-#### Planned timed sessions
-
-These have not been run yet, so the table is empty. Ease is from 1 (hard) to 5 (easy).
-
-| Person | Role | Date | Tasks done (of 5) | Time | Ease | What confused them | What we changed |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| P1 | | | | | | | |
-| P2 | | | | | | | |
-| P3 | | | | | | | |
-| P4 | | | | | | | |
-| P5 | | | | | | | |
-
-### How to fill in a row
-
 **Made-up example. This is not a real session or result.**
 
 | Person | Role | Date | Tasks done (of 5) | Time | Ease | What confused them | What we changed |
