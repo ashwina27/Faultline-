@@ -33,12 +33,13 @@ const STEPS = ['Paste', 'Extract and label', 'Review', 'Ask', 'Update', 'Start c
 /** Every feature with its 3D icon. The first ten are the signature features. */
 const BIG: [string, string][] = [['Evidence File', 'evidence'], ['Collision Detector', 'collision'], ['Assumption Tree', 'tree'], ['Answer-by-Number', 'answer'], ['Start Gate', 'gate'], ['Five Checkers and a Judge', 'checkers'], ['Decision Ledger', 'ledger'], ['Assumption Guard', 'guard'], ['Who Owes What', 'owes'], ['Done Test', 'done']];
 const MORE: [string, string][] = [['English and Hindi', 'tongues'], ['Client answer link', 'link'], ['Shortest Path to Start', 'path'], ['Scope Creep Meter', 'creep'], ['Second look', 'second'], ['Version Compare', 'compare'], ['WhatsApp and email', 'envelope'], ['Agreement Sheet', 'agreement'], ['Vague words', 'vague'], ['Completeness score', 'completeness'], ['Risk score', 'risk'], ['Client Review Sheet', 'sheet'], ['Project brief', 'brief'], ['Change note', 'change'], ['Message tone', 'tone'], ['Export', 'export']];
-/** The icon turns a little towards the mouse. */
-const lean = (e: PointerEvent<HTMLElement>) => { const b = e.currentTarget.getBoundingClientRect(), s = e.currentTarget.style; s.setProperty('--ry', `${((e.clientX - b.left) / b.width - 0.5) * 38}deg`); s.setProperty('--rx', `${(0.5 - (e.clientY - b.top) / b.height) * 30}deg`); };
-const rest = (e: PointerEvent<HTMLElement>) => { e.currentTarget.style.removeProperty('--ry'); e.currentTarget.style.removeProperty('--rx'); };
-const Icons = ({ items, className }: { items: [string, string][]; className: string }) => <ul className={`icons ${className}`}>{items.map(([name, file], i) => <li key={file} style={{ '--d': `${-((i * 1.7) % 6)}s` } as CSSProperties}><a href="#workspace" onPointerMove={lean} onPointerLeave={rest}><span className="float"><img src={`./icons/${file}.webp`} alt="" width={384} height={384} loading="lazy" decoding="async" draggable={false} /></span><b>{t(name)}</b></a></li>)}</ul>;
+/** A box lifts off the page and leans towards the mouse or finger. */
+const lean = (e: PointerEvent<HTMLElement>) => { const el = e.currentTarget, b = (el.parentElement ?? el).getBoundingClientRect(), at = (v: number) => Math.min(0.5, Math.max(-0.5, v - 0.5)); el.classList.add('up'); el.style.setProperty('--ry', `${at((e.clientX - b.left) / b.width) * 26}deg`); el.style.setProperty('--rx', `${at((e.clientY - b.top) / b.height) * -24}deg`); };
+const rest = (e: PointerEvent<HTMLElement>) => { const el = e.currentTarget; el.classList.remove('up'); el.style.removeProperty('--ry'); el.style.removeProperty('--rx'); };
+const LIFT = { onPointerDown: lean, onPointerMove: lean, onPointerLeave: rest, onPointerCancel: rest };
+const Icons = ({ items, className }: { items: [string, string][]; className: string }) => <ul className={`icons ${className}`}>{items.map(([name, file], i) => <li key={file} style={{ '--d': `${-((i * 1.7) % 6)}s` } as CSSProperties}><a href="#workspace" className="lift" {...LIFT}><span className="float"><img src={`./icons/${file}.webp`} alt="" width={384} height={384} loading="lazy" decoding="async" draggable={false} /></span><b>{t(name)}</b></a></li>)}</ul>;
 
-export function Home({ extra }: { extra?: ReactNode }) {
+export function Home() {
   const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<HTMLDivElement>(null), film = useRef<Film | null>(null);
   const [tier, setTier] = useState<Tier>(() => savedTier() ?? detectTier());
   const [ready, setReady] = useState(false), [at, setAt] = useState(0);
@@ -95,7 +96,7 @@ export function Home({ extra }: { extra?: ReactNode }) {
             <div className="say">
               {i === 0 ? <h1 id={`h-${c.id}`}>{t(c.title)}</h1> : <h2 id={`h-${c.id}`}>{t(c.title)}</h2>}
               {c.text && <p>{t(c.text)}</p>}
-              {c.panel && <div className="panel">{c.panel}</div>}
+              {c.panel && <div className="stage"><div className="panel lift" {...LIFT}>{c.panel}</div></div>}
               {c.buttons && <div className="row"><a className="btn" href="#workspace">{t('Start checking')}</a><a className="btn ghost" href="#replay">{t('Replay the Drift')}</a></div>}
             </div>
           </section>
@@ -113,11 +114,11 @@ export function Home({ extra }: { extra?: ReactNode }) {
           <ol className="flow">{STEPS.map((x) => <li key={x}>{t(x)}</li>)}</ol>
         </section>
         <section className="ways">
-          {([['replay', 'Replay the Drift', 'Watch a plan change.'], ['crack', 'Try to Crack It', 'Reword it and compare.'], ['scorecard', 'Scorecard', 'Live test results.']] as const).map(([id, name, text]) => <a key={id} href={`#${id}`}><h3>{t(name)}</h3><p>{t(text)}</p></a>)}
+          {([['replay', 'Replay the Drift', 'Watch a plan change.'], ['crack', 'Try to Crack It', 'Reword it and compare.'], ['scorecard', 'Scorecard', 'Live test results.']] as const).map(([id, name, text]) => <div key={id} className="stage"><a href={`#${id}`} className="lift" {...LIFT}><h3>{t(name)}</h3><p>{t(text)}</p></a></div>)}
         </section>
         <footer>
           <p>{t('Your text stays in this browser.')}</p>
-          <div className="row">{extra}<label>{t('3D detail')} <select value={savedTier() ?? 'auto'} onChange={(e) => choose(e.target.value as Tier | 'auto')} key={tier}><option value="auto">{t('Automatic')}</option><option value="high">{t('Full')}</option><option value="medium">{t('Lighter')}</option><option value="low">{t('Still')}</option><option value="off">{t('Off')}</option></select></label></div>
+          <label>{t('3D detail')} <select value={savedTier() ?? 'auto'} onChange={(e) => choose(e.target.value as Tier | 'auto')} key={tier}><option value="auto">{t('Automatic')}</option><option value="high">{t('Full')}</option><option value="medium">{t('Lighter')}</option><option value="low">{t('Still')}</option><option value="off">{t('Off')}</option></select></label>
         </footer>
       </div>
     </div>

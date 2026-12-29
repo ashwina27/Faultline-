@@ -7,7 +7,6 @@ import type { Pack, Translate } from './index';
 const TEXT = `
 Loading… => खुल रहा है…
 Close => बंद करें
-Bubble cursor => बुलबुला कर्सर
 Select a point to see its words. => किसी बात को चुनें और उसके शब्द देखें।
 Suggestions from the trained models. Please review. => प्रशिक्षित मॉडल के सुझाव। कृपया जाँच लें।
 Something else still blocks the start. => शुरुआत अब भी किसी और बात पर अटकी है।

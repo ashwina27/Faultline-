@@ -225,11 +225,10 @@ test('Agreement Sheet is the only thing on the printed page', async (c) => {
   const { page } = c; await openRequest(c, CLASH); await tab(page, 'brief'); await page.evaluate(() => { window.print = () => { (window as never as { __printed: string }).__printed = document.querySelector('.paper-sheet')?.textContent ?? ''; }; });
   await page.getByRole('button', { name: 'Print or save as PDF' }).click(); await page.waitForFunction(() => (window as never as { __printed?: string }).__printed); assert.match(await page.evaluate(() => (window as never as { __printed: string }).__printed), /Online store/);
 });
-test('bubble cursor follows the mouse, stays out of the way and can be switched off', async ({ page, url }) => {
-  await page.goto(url); await page.locator('.bubble').waitFor({ state: 'attached' }); await page.mouse.move(300, 300); await page.locator('.bubble.in').waitFor(); await page.mouse.move(520, 340); const spot = await page.locator('.bubble .dot').boundingBox(); assert.ok(Math.abs(spot!.x + 4 - 520) < 1 && Math.abs(spot!.y + 4 - 340) < 1);
-  await page.waitForFunction(() => { const b = document.querySelector('.bubble span')!.getBoundingClientRect(); return Math.abs(b.x + b.width / 2 - 520) < 6 && Math.abs(b.y + b.height / 2 - 340) < 6; });
-  assert.equal(await page.evaluate(() => !!document.elementFromPoint(520, 340)?.closest('.bubble')), false);
-  await page.locator('.switch input').uncheck(); assert.equal(await page.locator('.bubble').count(), 0); await page.reload(); await page.locator('.switch').waitFor(); assert.equal(await page.locator('.bubble').count(), 0);
+test('boxes lift and lean in 3D under the normal pointer, then settle, and still open', async ({ page, url }) => {
+  await page.goto(url); const box = page.locator('.icons a').first(); await box.scrollIntoViewIfNeeded(); const flat = () => box.evaluate((e) => getComputedStyle(e).transform), lies = await flat(); await box.hover({ position: { x: 20, y: 20 } });
+  assert.ok(await box.evaluate((e) => e.classList.contains('up'))); assert.match(await flat(), /matrix3d/); assert.notEqual(await flat(), lies); assert.equal(await box.evaluate((e) => getComputedStyle(e).cursor), 'pointer');
+  await page.mouse.move(2, 200); await page.locator('.icons .up').waitFor({ state: 'detached' }); await box.click(); assert.equal(new URL(page.url()).hash, '#workspace');
 });
 
 /* Other pages */

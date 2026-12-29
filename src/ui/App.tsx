@@ -1,7 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Home } from './Home';
 import { Mark } from './kit';
-import { Bubble, BubbleSwitch, MOUSE, bubbleOn } from './Bubble';
 import { PREFIX } from '../engine/link';
 import { setLang, t, useLang } from '../i18n';
 
@@ -19,11 +18,9 @@ const TITLES: Record<Page, string> = { home: 'Requirements review', workspace: '
 export function App() {
   const lang = useLang();
   const [page, setPage] = useState<Page>(read);
-  const [menu, setMenu] = useState(false), [mouse, setMouse] = useState(() => matchMedia(MOUSE).matches);
-  const [bubble, setBubble] = useState(bubbleOn);
+  const [menu, setMenu] = useState(false);
   const main = useRef<HTMLElement>(null), first = useRef(true);
   useEffect(() => { const f = () => { setPage(read()); setMenu(false); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
-  useEffect(() => { const m = matchMedia(MOUSE), f = () => setMouse(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
   useEffect(() => { document.title = `${t(TITLES[page])} · Faultline`; }, [page, lang]);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
@@ -47,13 +44,12 @@ export function App() {
         </div>
       </header>
       <main id="main" ref={main} tabIndex={-1} className={page === 'home' ? '' : 'page'}>
-        {page === 'home' ? <Home extra={mouse && <BubbleSwitch on={bubble} set={setBubble} />} /> : (
+        {page === 'home' ? <Home /> : (
           <Suspense fallback={<p className="loading" role="status">{t('Loading…')}</p>}>
             {page === 'workspace' && <Workspace />}{page === 'replay' && <Replay />}{page === 'crack' && <Crack />}{page === 'scorecard' && <Scorecard />}
           </Suspense>
         )}
       </main>
-      {mouse && bubble && <Bubble />}
     </>
   );
 }
