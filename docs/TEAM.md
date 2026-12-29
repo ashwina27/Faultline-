@@ -46,18 +46,19 @@ This work was done with Claude Code. The disclosure above lists the parts that A
 
 | Member | Role | Round 2 work |
 | --- | --- | --- |
-| **Ashwina S** | Technical build and full UI | The core technical build and the full user interface |
-| **Swetha K** | Scoring, model and documentation | Scoring and the trained models, the documentation and all other layout work |
+| **Ashwina S** | Technical build and full UI | The core technical build and the complete user interface |
+| **Swetha K** | Scoring, model and documentation | The scoring, the category model, the documentation and all other layout work |
 
 ### Ashwina S: areas covered
 
+- **Full user interface:** 3D home page, workspace, every feature screen, phone layout, and English and Hindi.
 - **Core logic:** reading a request, the three labels, and the rule that nothing is Confirmed without the client's own words.
 - **Features:** Evidence File, Collision Detector, Answer-by-Number, Decision Ledger, Start Gate and the features connected to them.
-- **Full user interface:** 3D home page, five connected steps, workspace, phone layout, and English and Hindi.
 
 ### Swetha K: areas covered
 
-- **Scoring and model:** risk score, completeness score and the three trained models.
+- **Scoring:** risk score and completeness score.
+- **Model:** the category model, its training sentences and its test results.
 - **Documentation:** README, usability page and project documents.
 - **Layout:** all layout work outside the main interface.
 
