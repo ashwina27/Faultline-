@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
 import { Home } from './Home';
 import { Mark } from './kit';
 import { PREFIX } from '../engine/link';
@@ -29,13 +30,15 @@ export function App() {
     scrollTo({ top: 0, behavior: 'instant' }); main.current?.focus({ preventScroll: true });
   }, [page]);
   const speak = <button type="button" className="tool lang" lang={lang === 'hi' ? 'en' : 'hi'} aria-label={lang === 'hi' ? 'Switch to English' : 'हिन्दी में बदलें'} onClick={() => void setLang(lang === 'hi' ? 'en' : 'hi')}>{lang === 'hi' ? 'English' : 'हिन्दी'}</button>;
+  /* On the landing page the address does not change, so the logo has to go back to the top by itself. */
+  const top = (e: MouseEvent) => { if (page !== 'home' || e.ctrlKey || e.metaKey || e.shiftKey) return; setMenu(false); scrollTo({ top: 0, behavior: 'instant' }); };
   /* A client who opens an answer link sees only the questions. */
   if (page === 'answer') return <><header className="top"><span className="brand"><Mark /> Faultline</span>{speak}</header><main id="main" className="page"><Suspense fallback={<p className="loading" role="status">{t('Loading…')}</p>}><Answer /></Suspense></main></>;
   return (
     <>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>{t('Skip to content')}</a>
       <header className={`top ${page === 'home' ? 'over' : ''}`}>
-        <a className="brand" href="#home" aria-label={t('Faultline home')}><Mark /> Faultline</a>
+        <a className="brand" href="#home" aria-label={t('Faultline home')} onClick={top}><Mark /> Faultline</a>
         <div className="tools">
           <button type="button" className="menu-btn" aria-expanded={menu} aria-controls="site-nav" onClick={() => setMenu(!menu)}>{t(menu ? 'Close' : 'Menu')}</button>
           <nav id="site-nav" className={menu ? 'open' : ''} aria-label={t('Main')} onClick={() => setMenu(false)}>

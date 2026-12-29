@@ -271,6 +271,14 @@ test('Scorecard: totals match the rows, failures stay visible, run again works',
   await page.goto(`${url}#scorecard`); await page.getByRole('button', { name: 'Run again' }).click(); await page.getByRole('status').filter({ hasText: 'checks pass' }).waitFor(); const whole = await page.locator('main').innerText(); const m = /(\d+)\s*of (\d+) checks pass/.exec(whole); assert.ok(m, 'no total');
   const shown = await page.locator('summary').count(); await page.getByLabel('Only show failures').check(); const failing = await page.locator('summary').count(); assert.ok(failing < shown); assert.equal(failing > 0, +m[1] < +m[2]);
 });
+for (const [w, h] of [[1280, 720], [390, 844]]) test(`the logo opens the top of the landing page from every page at ${w}px`, async ({ page, url }) => {
+  await page.setViewportSize({ width: w, height: h }); const atTop = () => page.waitForFunction(() => scrollY === 0 && !!document.querySelector('.film'), null, { timeout: 3000 });
+  for (const from of ['', '#home', '#workspace', '#workspace/tree', '#replay', '#crack', '#scorecard']) {
+    await page.goto(url + from); await page.reload(); await page.locator('main h1, main h2').first().waitFor(); await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    if (!from || from === '#home') assert.ok(await page.evaluate(() => scrollY > 500)); await page.locator('.brand').click(); await atTop().catch(() => assert.fail(`the logo does nothing on "${from || '/'}"`));
+  }
+  if (w < 500) { await page.evaluate(() => scrollTo({ top: 900, behavior: 'instant' })); await page.locator('.menu-btn').click(); await page.locator('.brand').click(); await atTop(); assert.equal(await page.locator('.menu-btn').getAttribute('aria-expanded'), 'false'); }
+});
 test('home: menu links, story dots and the 3D setting', async ({ page, url }) => {
   await page.goto(url); assert.equal(await page.locator('.dots button').count(), 5); await page.locator('.dots button').nth(4).click(); await page.waitForFunction(() => document.querySelectorAll('.dots button')[4].getAttribute('aria-current') === 'step', null, { timeout: 6000 });
   await page.locator('footer select').selectOption('auto'); await page.locator('footer select').selectOption('off'); assert.equal(await page.locator('.sky canvas').count(), 0); await page.reload(); assert.equal(await page.locator('footer select').inputValue(), 'off');
