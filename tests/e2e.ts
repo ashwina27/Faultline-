@@ -11,6 +11,8 @@ import { preview } from 'vite';
 
 const CHROMES = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/snap/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe'];
 const chrome = CHROMES.find((p) => p && existsSync(p));
+/** SHARD=0/3 runs the first of three equal groups, so groups can run side by side. */
+const [part, parts] = (process.env.SHARD ?? '0/1').split('/').map(Number);
 const remote = process.env.CDP_URL, only = process.argv[2];
 
 const VAGUE = 'Build a modern website quickly.';
@@ -261,11 +263,11 @@ async function main() {
   const server = await preview({ preview: { port: 4319, strictPort: false }, logLevel: 'error' });
   const url = server.resolvedUrls!.local[0];
   const browser = remote ? await chromium.connectOverCDP(remote) : await chromium.launch({ executablePath: chrome, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const list = tests.filter((t) => !only || t.name.toLowerCase().includes(only.toLowerCase())), failed: string[] = [], began = Date.now();
+  const list = tests.filter((t) => !only || t.name.toLowerCase().includes(only.toLowerCase())).filter((_, i) => i % parts === part), failed: string[] = [], began = Date.now();
   const one = async (t: (typeof tests)[number]) => {
     const context = await browser.newContext({ viewport: { width: t.options.width ?? 1280, height: t.options.height ?? 800 }, reducedMotion: 'no-preference', permissions: ['clipboard-read', 'clipboard-write'] });
     /* Leave the clipboard of the person using that Chrome alone. */
-    if (remote) await context.addInitScript(() => { let held = ''; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (s: string) => { held = s; }, readText: async () => held } }); });
+    if (remote) await context.addInitScript({ content: "{ let held = ''; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (s) => { held = s; }, readText: async () => held } }); }" });
     const page = await context.newPage(), noise: string[] = []; page.setDefaultTimeout(8000);
     page.on('pageerror', (e) => noise.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') noise.push(m.text()); });
     await page.addInitScript((m) => { if (!localStorage.getItem('faultline:v2:motion')) try { localStorage.setItem('faultline:v2:motion', m); } catch { /* blocked on purpose */ } }, t.options.motion ?? 'off');
