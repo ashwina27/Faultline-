@@ -1,5 +1,7 @@
 # Faultline
 
+**Live site:** https://faultline-jet.vercel.app
+
 Other tools summarize requests. Faultline finds where they'll crack.
 
 Paste a client's message. Faultline quotes what is confirmed, flags what is vague, lists what nobody has said, writes numbered questions to send back, and tells you whether it is safe to start. It is made for freelancers and small teams.
@@ -26,7 +28,9 @@ npm run dev        # http://localhost:5173
 
 ## Put it online
 
-**Vercel:** open https://vercel.com/new, import this repository and press Deploy. Vercel recognises Vite: build command `npm run build`, output folder `dist`. No environment variables are needed. Every later push to `main` deploys again.
+The site is live on Vercel at https://faultline-jet.vercel.app.
+
+**Your own copy on Vercel:** open https://vercel.com/new, import this repository and press Deploy. Vercel recognises Vite: build command `npm run build`, output folder `dist`. No environment variables are needed. Every later push to `main` deploys again.
 
 **Anywhere else:** upload the contents of `dist/`. Paths are relative and pages use `#` links, so no redirect rules are needed.
 
@@ -71,6 +75,14 @@ The home page opens with a short 3D film. Then one sample request goes through f
 | Try to Crack It: two versions of a request, compared live | Its own page |
 | Scorecard: built-in checks run live, failures included | Its own page |
 | English and Hindi | Button at the top of every page |
+
+## Next: Round 3
+
+Planned, not built yet. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
+
+1. **Ghost Preview:** a rough sketch of the site, drawn from the brief. Confirmed parts look solid, and assumed parts look faded with "not agreed yet".
+2. **Dispute Trace:** paste a later claim, such as "you promised X", and see whether it was confirmed, excluded or never discussed.
+3. **Drift Alarm:** paste new client messages after work starts, and get a warning when one contradicts an approved decision or adds work nobody agreed.
 
 ## How it decides
 

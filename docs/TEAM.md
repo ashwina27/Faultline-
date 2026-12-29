@@ -36,7 +36,7 @@ The team supplied the idea, the feature list, the Round 1 abstract, the black an
 - App: React, TypeScript, Vite and three.js.
 - Fonts: Archivo and Martian Mono, with Noto Sans Devanagari for Hindi. All three use the SIL Open Font License.
 - Tests: Vitest, Playwright and tsx.
-- Hosting: GitHub, with Vercel planned for deployment.
+- Hosting: GitHub for the code and Vercel for the live site, https://faultline-jet.vercel.app.
 
 Exact versions are in `package.json`.
 
