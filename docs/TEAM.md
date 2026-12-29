@@ -42,27 +42,28 @@ Exact versions are in `package.json`.
 
 ## Contributions
 
-Both members worked with Claude, which wrote the code and drafted the documents, as disclosed above.
+This work was done with Claude Code. The disclosure above lists the parts that AI generated.
 
-### Ashwina S: technical build and complete UI
+| Member | Role | Round 2 work |
+| --- | --- | --- |
+| **Ashwina S** | Technical build and UI | The complete technical build and the complete user interface |
+| **Swetha K** | Documentation and layout | The documentation and all other layout work |
 
-- **Technical build:** how a request is read, the three labels, the exact quotes and the key features, from Evidence File to Start Gate.
-- **Scoring and model:** risk score, completeness score and the trained models.
-- **Complete UI:** the home page with its 3D film and five connected steps, the workspace, and the English and Hindi switch.
-- **Delivery:** integration, fixes and the GitHub repository.
+### Ashwina S: areas covered
 
-**In Round 2:** I did the technical build and the complete UI. I decided how the site should look and work, tried each version and had it changed until it was neat and connected.
+- **Core logic:** reading a request, the three labels, and the rule that nothing is Confirmed without the client's own words.
+- **Features:** Evidence File, Collision Detector, Answer-by-Number, Decision Ledger, Start Gate and the features connected to them.
+- **Scoring and model:** risk score, completeness score and the category model.
+- **User interface:** 3D home page, workspace, phone layout, and English and Hindi.
 
-### Swetha K: documentation and layout
+### Swetha K: areas covered
 
-- **Documentation:** the README, the usability page and the project documents.
-- **Layout:** the other layout work across the pages.
+- **Documentation:** README, usability page and project documents.
+- **Layout:** all layout work outside the main interface.
 
-**In Round 2:** I did the documentation and the other layout work.
+### Still to do together
 
-### Both
-
-Label the same set of sentences separately, so that agreement can be measured. _Not done yet._
+Label the same set of sentences separately, so that agreement can be measured.
 
 ## User testing
 
