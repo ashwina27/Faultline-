@@ -30,6 +30,20 @@ npm run dev        # http://localhost:5173
 
 **Anywhere else:** upload the contents of `dist/`. Paths are relative and pages use `#` links, so no redirect rules are needed.
 
+## The three Round 2 improvements
+
+These are the three we named in our Round 1 abstract. All three are built.
+
+| Improvement | What was built | See it working |
+| --- | --- | --- |
+| 1. Smart classification | Seven categories, set by rules and three small trained models. Tested on whole requests the models never saw | `#workspace/category`, `#scorecard` |
+| 2. Transparent scoring | Risk (High, Medium, Low) and a completeness score out of 100, with every reason and weight shown | `#workspace/risk`, `#workspace/completeness` |
+| 3. Traceable delivery | Each point keeps its original sentence, quote, category, status and reason. Done Test writes a checklist from confirmed points only | `#workspace/evidence`, `#workspace/done` |
+
+Add these to the end of the site address. From the "later roadmap" we also built Version Compare and the Client Review Sheet.
+
+**Not done yet:** agreement between two human labellers (Cohen's kappa) and user testing. The training sentences are invented, not real client requests.
+
 ## What it does
 
 The home page opens with a short 3D film. Then one sample request goes through five connected steps: Read (Evidence File), Check (Collision Detector), Ask (Answer-by-Number), Approve (Decision Ledger) and Start (Start Gate). Each step also links to three smaller features. Every feature has its own address, such as `#workspace/tree`.
