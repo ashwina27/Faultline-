@@ -111,7 +111,7 @@ More detail: [architecture](docs/ARCHITECTURE.md) · [data and model](docs/DATA_
 
 ## AI disclosure
 
-The code, tests, training sentences, sample requests and documents in this repository were generated with Claude (Anthropic) under the team's direction. The app itself calls no AI service. The full list of tools and AI-generated parts is in [docs/TEAM.md](docs/TEAM.md).
+Faultline is built by Team Nova with assistance from Claude (Anthropic). The idea, plan, design direction and product decisions are ours. Claude generated the code, tests, sample and training data, and documents, following our plan and feedback. The app itself calls no AI service. Details are in [docs/TEAM.md](docs/TEAM.md).
 
 ## Built with
 
