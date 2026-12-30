@@ -4,11 +4,11 @@ Team Nova: Ashwina S and Swetha K.
 
 ## Our work and AI disclosure
 
-Faultline is built by Team Nova with assistance from Claude (Anthropic), used through Claude Code.
+Faultline is built by Team Nova with assistance from Claude (Anthropic).
 
 **Our team's work:** the idea, the Round 1 plan and feature list, the black and emerald design direction, the product decisions, the feedback on each version, and the user feedback we collected.
 
-**AI-generated parts:** Claude generated the code, tests, 3D visuals, sample and training data, Hindi text and documents, following our plan and feedback.
+**AI-generated parts:** Claude generated the plan code, tests, sample and training data, Hindi text and documents, following our plan and feedback.
 
 The finished app calls no AI service. Its small models run in the browser. An earlier Round 1 demo was made with AI Fiesta, and none of its code is used here.
 
